@@ -10,8 +10,8 @@
     "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "com.ogexports.buyer",
-      "version": "1.0.2",
-      "buildNumber": "5",
+      "version": "5.5.12",
+      "buildNumber": "12",
       "supportsTablet": false,
       "icon": "./assets/images/og-buyer-launcher-icon.png"
     },
