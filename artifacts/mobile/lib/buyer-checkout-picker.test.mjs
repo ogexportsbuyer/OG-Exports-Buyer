@@ -36,9 +36,10 @@ test('checkout uses branded searchable pickers for ports and delivery terms', ()
   assert.match(checkoutScreen, /keywords: first\(port, \['unlocode'\]\)/);
   assert.match(checkoutScreen, /label="Delivery term"/);
   assert.match(checkoutScreen, /buyerCartPaymentTerms\(cartItems\)/);
-  assert.match(checkoutScreen, /product\.terms\.map\(value => \(\{ value, label: value \}\)\)/);
-  assert.match(checkoutScreen, /testID=\{`buyer-checkout-payment-term-\$\{product\.key\}`\}/);
-  assert.match(checkoutScreen, /paymentTermsByItem\[product\.key\]/);
+  assert.match(checkoutScreen, /buyerCartCommonPaymentTerms\(productPaymentTerms\)/);
+  assert.match(checkoutScreen, /sharedPaymentTerms\.map\(value => \(\{ value, label: value \}\)\)/);
+  assert.match(checkoutScreen, /testID="buyer-checkout-payment-term"/);
+  assert.match(checkoutScreen, /term: paymentTerm/);
   assert.match(checkoutScreen, /buildBuyerCheckoutNotes\(notes, selectedProductPaymentTerms\)/);
   assert.doesNotMatch(checkoutScreen, /BUYER_RFQ_PAYMENT_TERMS/);
   assert.match(checkoutScreen, /<BuyerDeliveryDatePicker/);
@@ -47,17 +48,17 @@ test('checkout uses branded searchable pickers for ports and delivery terms', ()
 
 test('delivery term is labelled once and payment terms stay in admin-backed dropdowns', () => {
   const deliveryStart = checkoutScreen.indexOf('{incotermsQuery.isLoading');
-  const paymentStart = checkoutScreen.indexOf('{productPaymentTerms.map(product => (', deliveryStart);
+  const paymentStart = checkoutScreen.indexOf('label="Payment term"', deliveryStart);
   const deliverySection = checkoutScreen.slice(deliveryStart, paymentStart);
 
   assert.equal((deliverySection.match(/label="Delivery term"/g) ?? []).length, 1);
   assert.doesNotMatch(deliverySection, />Delivery term<\/Text>/);
   assert.doesNotMatch(deliverySection, />Payment terms by product<\/Text>/);
-  assert.match(checkoutScreen, /label="Payment term"/);
-  assert.match(checkoutScreen, /options=\{product\.terms\.map\(value => \(\{ value, label: value \}\)\)\}/);
-  assert.match(checkoutScreen, /disabled=\{!product\.terms\.length\}/);
-  assert.match(checkoutScreen, /placeholder=\{product\.terms\.length \? 'Select payment terms' : 'Not configured'\}/);
-  const paymentEntryStart = checkoutScreen.indexOf('{productPaymentTerms.map(product => (', deliveryStart);
-  const paymentEntryEnd = checkoutScreen.indexOf('Required delivery date', paymentEntryStart);
-  assert.doesNotMatch(checkoutScreen.slice(paymentEntryStart, paymentEntryEnd), /product\.productName/);
+  const paymentEnd = checkoutScreen.indexOf('<BuyerDeliveryDatePicker', paymentStart);
+  const paymentSection = checkoutScreen.slice(paymentStart, paymentEnd);
+  assert.equal((paymentSection.match(/label="Payment term"/g) ?? []).length, 1);
+  assert.match(paymentSection, /options=\{sharedPaymentTerms\.map\(value => \(\{ value, label: value \}\)\)\}/);
+  assert.match(paymentSection, /disabled=\{!sharedPaymentTerms\.length\}/);
+  assert.match(paymentSection, /One payment term applies to every product in your cart\./);
+  assert.doesNotMatch(paymentSection, /productPaymentTerms\.map/);
 });

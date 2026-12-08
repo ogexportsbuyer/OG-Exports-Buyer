@@ -245,7 +245,7 @@ export function BuyerProductFilterSheet({ visible, products, apiCategories, sear
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const [filters, setFilters] = useState<BuyerProductFilterState>(() => ({ ...initialFilters }));
-  const categoryTree = useMemo(() => mergeBuyerProductCategories(apiCategories), [apiCategories]);
+  const categoryTree = useMemo(() => mergeBuyerProductCategories(apiCategories, products), [apiCategories, products]);
   const selectedCategory = categoryTree.find(item => item.name === filters.category);
   const resultCount = filterBuyerProducts(products, filters, search).length;
   const activeCount = buyerProductFilterCount(filters);

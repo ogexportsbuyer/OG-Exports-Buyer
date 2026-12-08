@@ -344,6 +344,7 @@ const phrases: ReadonlyArray<readonly [string, string, string]> = [
   ["Province / state","صوبہ / ریاست","المقاطعة / الولاية"],
   ["Province or state","صوبہ یا ریاست","المقاطعة أو الولاية"],
   ["Push notifications","پش نوٹیفیکیشنز","إشعارات الدفع"],
+  ["Expo Go does not support remote push notifications. Install a development or published Buyer app build to receive them.","Expo Go ریموٹ پش نوٹیفکیشنز کو سپورٹ نہیں کرتا۔ انہیں وصول کرنے کے لیے Buyer ایپ کی ڈیولپمنٹ یا پبلش شدہ بلڈ انسٹال کریں۔","لا يدعم Expo Go الإشعارات الفورية عن بُعد. ثبّت نسخة تطوير أو نسخة منشورة من تطبيق Buyer لاستقبالها."],
   ["Quick Actions","فوری اقدامات","إجراءات سريعة"],
   ["REPORTED","رپورٹ شدہ","تم الإبلاغ عنها"],
   ["REQUEST SUMMARY","درخواست کا خلاصہ","ملخص الطلب"],
@@ -1375,6 +1376,14 @@ const phrases: ReadonlyArray<readonly [string, string, string]> = [
   ["Trade preferences","تجارتی ترجیحات","تفضيلات التجارة"],
   ["Required document upload progress","درکار دستاویزات اپ لوڈ کرنے کی پیش رفت","تقدم رفع المستندات المطلوبة"],
   ["Shipment progress","شپمنٹ کی پیش رفت","تقدم الشحنة"],
+  ["Payment term","ادائیگی کی شرط","شروط الدفع"],
+  ["Select payment term","ادائیگی کی شرط منتخب کریں","اختر شرط الدفع"],
+  ["No shared terms available","تمام مصنوعات کے لیے مشترک شرط دستیاب نہیں","لا تتوفر شروط مشتركة لجميع المنتجات"],
+  ["No shared payment term found.","تمام مصنوعات کے لیے کوئی مشترک ادائیگی کی شرط نہیں ملی۔","لم يتم العثور على شرط دفع مشترك لجميع المنتجات."],
+  ["Select one payment term that is available for every product in your cart.","ایسی ادائیگی کی ایک شرط منتخب کریں جو آپ کی کارٹ کی ہر مصنوعات کے لیے دستیاب ہو۔","اختر شرط دفع واحدة متاحة لكل منتج في سلتك."],
+  ["No payment term is shared by all products. Contact OG Exports before continuing.","تمام مصنوعات کے لیے مشترک ادائیگی کی شرط دستیاب نہیں۔ آگے بڑھنے سے پہلے OG Exports سے رابطہ کریں۔","لا يوجد شرط دفع مشترك لجميع المنتجات. تواصل مع OG Exports قبل المتابعة."],
+  ["One payment term applies to every product in your cart.","ایک ہی ادائیگی کی شرط آپ کی کارٹ کی تمام مصنوعات پر لاگو ہوگی۔","ينطبق شرط دفع واحد على جميع المنتجات في سلتك."],
+  ["No payment term is available for every product. Contact OG Exports to confirm terms.","ہر مصنوعات کے لیے مشترک ادائیگی کی شرط دستیاب نہیں۔ شرائط کی تصدیق کے لیے OG Exports سے رابطہ کریں۔","لا يتوفر شرط دفع لجميع المنتجات. تواصل مع OG Exports لتأكيد الشروط."],
   ["Not configured","ایڈمن نے مقرر نہیں کیں","غير محددة"],
 ];
 

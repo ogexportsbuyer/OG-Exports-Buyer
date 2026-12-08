@@ -32,6 +32,7 @@ export type BuyerGuestCheckoutDraft = {
   portSearch: string;
   incoterm: string;
   paymentTermsByItem: Record<string, string>;
+  paymentTerm?: string;
   paymentTerms?: string;
   deliveryDate: string;
   notes: string;

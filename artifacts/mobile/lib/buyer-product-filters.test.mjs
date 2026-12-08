@@ -90,6 +90,15 @@ test('catalogue categories merge without duplicating aliases from the backend', 
   assert.equal(tree.filter(item => item.name === 'New Catalogue Category').length, 1);
 });
 
+test('product filters retain categories when the categories endpoint is unavailable', () => {
+  const tree = mergeBuyerProductCategories([], [
+    { category: { name: 'Fresh Produce' } },
+    { category: { name: 'App Only Category' } },
+  ]);
+  assert.equal(tree.some(item => item.name === 'Fresh Produce'), true);
+  assert.equal(tree.some(item => item.name === 'App Only Category'), true);
+});
+
 test('category and subcategory filters match the live catalogue naming variants', () => {
   const rice = { ...emptyBuyerProductFilters(), ...filtersFromBuyerCategoryRoute('Rice') };
   const grains = { ...emptyBuyerProductFilters(), category: 'Grains & Cereals', subcategory: 'Maize / Corn' };

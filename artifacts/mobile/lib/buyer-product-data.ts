@@ -122,6 +122,11 @@ export function buyerCartPaymentTerms(items: Json[]): BuyerCartPaymentTerms[] {
   });
 }
 
+export function buyerCartCommonPaymentTerms(products: BuyerCartPaymentTerms[]): string[] {
+  if (!products.length) return [];
+  return products[0].terms.filter(term => products.every(product => product.terms.includes(term)));
+}
+
 function productMediaPath(value: unknown): string {
   if (typeof value === 'string') return value.trim();
   const media = objectValue(value);

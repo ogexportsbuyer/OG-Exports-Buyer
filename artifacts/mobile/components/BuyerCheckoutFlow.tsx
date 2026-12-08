@@ -35,7 +35,7 @@ import {
 import { amount, first, list, messageOf, record } from '@/lib/data';
 import { rowsFromResponse } from '@/lib/buyer-data';
 import { formatFobPrice } from '@/lib/format-fob-price';
-import { buyerCartPaymentTerms } from '@/lib/buyer-product-data';
+import { buyerCartCommonPaymentTerms, buyerCartPaymentTerms } from '@/lib/buyer-product-data';
 import { buyerProductUnitOfMeasure } from '@/lib/buyer-pricing';
 import { buyerCartItemMinimumQuantity, nextBuyerCartQuantity } from '@/lib/buyer-cart-flow';
 import {
@@ -122,7 +122,7 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
   const [portId, setPortId] = useState<number | null>(null);
   const [portSearch, setPortSearch] = useState('');
   const [incoterm, setIncoterm] = useState('');
-  const [paymentTermsByItem, setPaymentTermsByItem] = useState<Record<string, string>>({});
+  const [paymentTerm, setPaymentTerm] = useState('');
   const [deliveryDate, setDeliveryDate] = useState('');
   const [notes, setNotes] = useState('');
   const [paymentMethodCode, setPaymentMethodCode] = useState('');
@@ -178,9 +178,10 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
     })
     .filter(option => Boolean(option.value));
   const productPaymentTerms = buyerCartPaymentTerms(cartItems);
+  const sharedPaymentTerms = buyerCartCommonPaymentTerms(productPaymentTerms);
   const selectedProductPaymentTerms = productPaymentTerms.map(product => ({
     productName: product.productName,
-    term: paymentTermsByItem[product.key] ?? '',
+    term: paymentTerm,
   }));
   const paymentMethods = rowsFromResponse(paymentMethodsQuery.data);
   const bankAccounts = rowsFromResponse(bankAccountsQuery.data);
@@ -223,11 +224,12 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
       setPortId(draft.portId);
       setPortSearch(draft.portSearch);
       setIncoterm(draft.incoterm);
-      const restoredTerms = { ...(draft.paymentTermsByItem ?? {}) };
-      if (!Object.keys(restoredTerms).length && draft.paymentTerms && productPaymentTerms.length === 1) {
-        restoredTerms[productPaymentTerms[0].key] = draft.paymentTerms;
-      }
-      setPaymentTermsByItem(restoredTerms);
+      const savedTerms = Object.values(draft.paymentTermsByItem ?? {}).filter(Boolean);
+      const consistentSavedTerm = savedTerms.length && savedTerms.every(term => term === savedTerms[0])
+        ? savedTerms[0]
+        : '';
+      const savedPaymentTerm = draft.paymentTerm ?? draft.paymentTerms ?? consistentSavedTerm;
+      setPaymentTerm(sharedPaymentTerms.includes(savedPaymentTerm) ? savedPaymentTerm : '');
       setDeliveryDate(draft.deliveryDate);
       setNotes(draft.notes);
       setPaymentMethodCode(draft.paymentMethodCode);
@@ -269,7 +271,9 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
       portId,
       portSearch,
       incoterm,
-      paymentTermsByItem,
+      paymentTerm,
+      paymentTerms: paymentTerm,
+      paymentTermsByItem: Object.fromEntries(productPaymentTerms.map(product => [product.key, paymentTerm])),
       deliveryDate,
       notes,
       paymentMethodCode,
@@ -376,8 +380,10 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
       setError('Select a valid delivery term.');
       return false;
     }
-    if (productPaymentTerms.some(product => !product.terms.includes(paymentTermsByItem[product.key] ?? ''))) {
-      setError('Select a payment term for every product from its admin-provided options.');
+    if (!sharedPaymentTerms.includes(paymentTerm)) {
+      setError(sharedPaymentTerms.length
+        ? 'Select one payment term that is available for every product in your cart.'
+        : 'No payment term is shared by all products. Contact OG Exports before continuing.');
       return false;
     }
     if (!isFutureBuyerDeliveryDate(deliveryDate)) {
@@ -739,29 +745,36 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
                   </View>
                 ) : null}
 
-                {productPaymentTerms.map(product => (
-                  <View key={product.key} style={{ marginBottom: 2 }}>
-                    <BuyerRfqPicker
-                      label="Payment term"
-                      value={paymentTermsByItem[product.key] ?? ''}
-                      options={product.terms.map(value => ({ value, label: value }))}
-                      placeholder={product.terms.length ? 'Select payment terms' : 'Not configured'}
-                      disabled={!product.terms.length}
-                      testID={`buyer-checkout-payment-term-${product.key}`}
-                      emptyMessage="No payment term found."
-                      onSelect={value => {
-                        setPaymentTermsByItem(current => ({ ...current, [product.key]: value }));
-                        setTermsAccepted(false);
-                        setError('');
-                      }}
-                    />
-                    {!product.terms.length ? (
-                      <Text accessibilityRole="alert" style={{ color: colors.accentText, fontSize: 11, lineHeight: 16, marginBottom: 12 }}>
-                        Admin payment terms are not set for this product. Contact OG Exports before continuing.
-                      </Text>
-                    ) : null}
-                  </View>
-                ))}
+                <BuyerRfqPicker
+                  label="Payment term"
+                  value={paymentTerm}
+                  options={sharedPaymentTerms.map(value => ({ value, label: value }))}
+                  placeholder={sharedPaymentTerms.length ? 'Select payment term' : 'No shared terms available'}
+                  disabled={!sharedPaymentTerms.length}
+                  testID="buyer-checkout-payment-term"
+                  emptyMessage="No shared payment term found."
+                  onSelect={value => {
+                    setPaymentTerm(value);
+                    setTermsAccepted(false);
+                    setError('');
+                  }}
+                />
+                {productPaymentTerms.length ? (
+                  <Text
+                    accessibilityRole={sharedPaymentTerms.length ? undefined : 'alert'}
+                    style={{
+                      color: sharedPaymentTerms.length ? colors.mutedForeground : colors.accentText,
+                      fontSize: 11,
+                      lineHeight: 16,
+                      marginTop: -4,
+                      marginBottom: 12,
+                    }}
+                  >
+                    {sharedPaymentTerms.length
+                      ? 'One payment term applies to every product in your cart.'
+                      : 'No payment term is available for every product. Contact OG Exports to confirm terms.'}
+                  </Text>
+                ) : null}
 
                 <BuyerDeliveryDatePicker
                   label="Required delivery date"
@@ -919,10 +932,7 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
                   <SummaryRow label="Destination" value={first(selectedCountry ?? {}, ['name'])} />
                   <SummaryRow label="Port" value={first(selectedPort ?? {}, ['name'])} />
                   <SummaryRow label="Delivery term" value={incoterm} />
-                  <Text style={{ color: colors.mutedForeground, fontSize: 10, fontWeight: '700', marginTop: 10 }}>Payment terms by product</Text>
-                  {productPaymentTerms.map(product => (
-                    <SummaryRow key={product.key} label={product.productName} value={paymentTermsByItem[product.key] ?? '—'} />
-                  ))}
+                  <SummaryRow label="Payment term" value={paymentTerm || '—'} />
                   <SummaryRow label="Required by" value={formatBuyerDeliveryDateLabel(deliveryDate)} />
                 </View>
                 {notes.trim() ? <Text style={{ color: colors.mutedForeground, fontSize: 11, lineHeight: 17, marginTop: 12 }}>Your notes: {notes.trim()}</Text> : null}
@@ -993,10 +1003,7 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
                 <SummaryRow label="Country" value={first(selectedCountry ?? {}, ['name'])} />
                 <SummaryRow label="Port" value={first(selectedPort ?? {}, ['name'])} />
                 <SummaryRow label="Delivery term" value={incoterm} />
-                <Text style={{ color: colors.mutedForeground, fontSize: 10, fontWeight: '700', marginTop: 10 }}>Payment terms by product</Text>
-                {productPaymentTerms.map(product => (
-                  <SummaryRow key={product.key} label={product.productName} value={paymentTermsByItem[product.key] ?? '—'} />
-                ))}
+                <SummaryRow label="Payment term" value={paymentTerm || '—'} />
                 <SummaryRow label="Required by" value={formatBuyerDeliveryDateLabel(deliveryDate)} />
               </Card>
 

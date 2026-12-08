@@ -134,11 +134,15 @@ const CATEGORY_API_ALIASES: Record<string, string> = {
   rice: 'Grains & Cereals',
 };
 
-export function mergeBuyerProductCategories(apiCategories: Json[]): BuyerProductCategory[] {
+export function mergeBuyerProductCategories(apiCategories: Json[], products: Json[] = []): BuyerProductCategory[] {
   const result = BUYER_PRODUCT_CATEGORY_TREE.map(item => ({ ...item, subcategories: [...item.subcategories] }));
-  for (const category of apiCategories) {
-    const name = first(category, ['name']);
+  const categoryNames = [
+    ...apiCategories.map(category => first(category, ['name'])),
+    ...products.map(categoryName),
+  ];
+  for (const name of categoryNames) {
     if (!name) continue;
+    if (name === 'General') continue;
     const canonical = CATEGORY_API_ALIASES[name.trim().toLowerCase()] ?? name;
     const knownParent = result.some(item => item.name.toLowerCase() === canonical.toLowerCase());
     const knownSubcategory = result.some(item => item.subcategories.some(child => child.toLowerCase() === name.toLowerCase()));

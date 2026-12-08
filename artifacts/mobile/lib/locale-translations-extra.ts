@@ -14875,5 +14875,61 @@ export const additionalLocaleTranslations: Readonly<Record<string, Readonly<Reco
     "fr": "Progression de l’expédition",
     "es": "Progreso del envío",
     "de": "Sendungsfortschritt"
+  },
+  "Expo Go does not support remote push notifications. Install a development or published Buyer app build to receive them.": {
+    "ru": "Expo Go не поддерживает удалённые push-уведомления. Установите сборку Buyer для разработки или опубликованную версию, чтобы получать их.",
+    "zh-CN": "Expo Go 不支持远程推送通知。请安装 Buyer 开发版或已发布版本以接收通知。",
+    "fr": "Expo Go ne prend pas en charge les notifications push à distance. Installez une version de développement ou publiée de Buyer pour les recevoir.",
+    "es": "Expo Go no admite notificaciones push remotas. Instala una versión de desarrollo o publicada de Buyer para recibirlas.",
+    "de": "Expo Go unterstützt keine Remote-Push-Benachrichtigungen. Installieren Sie eine Entwicklungs- oder veröffentlichte Buyer-Version, um sie zu empfangen."
+  },
+  "Select payment term": {
+    "ru": "Выберите условие оплаты",
+    "zh-CN": "选择付款条件",
+    "fr": "Sélectionner une condition de paiement",
+    "es": "Selecciona una condición de pago",
+    "de": "Zahlungsbedingung auswählen"
+  },
+  "No shared terms available": {
+    "ru": "Нет общих условий для всех товаров",
+    "zh-CN": "没有适用于所有商品的共同条款",
+    "fr": "Aucune condition commune à tous les produits",
+    "es": "No hay condiciones comunes para todos los productos",
+    "de": "Keine gemeinsamen Bedingungen für alle Produkte"
+  },
+  "No shared payment term found.": {
+    "ru": "Не найдено общего условия оплаты для всех товаров.",
+    "zh-CN": "未找到适用于所有商品的共同付款条件。",
+    "fr": "Aucune condition de paiement commune à tous les produits.",
+    "es": "No se encontró una condición de pago común para todos los productos.",
+    "de": "Keine gemeinsame Zahlungsbedingung für alle Produkte gefunden."
+  },
+  "Select one payment term that is available for every product in your cart.": {
+    "ru": "Выберите одно условие оплаты, доступное для всех товаров в корзине.",
+    "zh-CN": "请选择购物车中所有商品都支持的一项付款条件。",
+    "fr": "Choisissez une condition de paiement disponible pour tous les produits de votre panier.",
+    "es": "Elige una condición de pago disponible para todos los productos de tu carrito.",
+    "de": "Wählen Sie eine Zahlungsbedingung, die für alle Artikel im Warenkorb gilt."
+  },
+  "No payment term is shared by all products. Contact OG Exports before continuing.": {
+    "ru": "Для всех товаров нет общего условия оплаты. Перед продолжением свяжитесь с OG Exports.",
+    "zh-CN": "所有商品没有共同的付款条件。继续前请联系 OG Exports。",
+    "fr": "Aucune condition de paiement n’est commune à tous les produits. Contactez OG Exports avant de continuer.",
+    "es": "No hay una condición de pago común para todos los productos. Contacta con OG Exports antes de continuar.",
+    "de": "Es gibt keine gemeinsame Zahlungsbedingung für alle Produkte. Wenden Sie sich vor dem Fortfahren an OG Exports."
+  },
+  "One payment term applies to every product in your cart.": {
+    "ru": "Одно условие оплаты применяется ко всем товарам в корзине.",
+    "zh-CN": "您购物车中的所有商品均适用同一付款条件。",
+    "fr": "La même condition de paiement s’applique à tous les produits de votre panier.",
+    "es": "La misma condición de pago se aplica a todos los productos de tu carrito.",
+    "de": "Für alle Artikel im Warenkorb gilt dieselbe Zahlungsbedingung."
+  },
+  "No payment term is available for every product. Contact OG Exports to confirm terms.": {
+    "ru": "Нет условия оплаты, доступного для каждого товара. Свяжитесь с OG Exports для уточнения условий.",
+    "zh-CN": "没有适用于所有商品的付款条件。请联系 OG Exports 确认条款。",
+    "fr": "Aucune condition de paiement n’est disponible pour tous les produits. Contactez OG Exports pour la confirmer.",
+    "es": "No hay una condición de pago disponible para todos los productos. Contacta con OG Exports para confirmarla.",
+    "de": "Es gibt keine Zahlungsbedingung für alle Produkte. Wenden Sie sich zur Bestätigung an OG Exports."
   }
 };

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import {
+  buyerCartCommonPaymentTerms,
   buyerCartPaymentTerms,
   buyerProductGalleryImages,
   buyerProductHasPdfReport,
@@ -230,6 +231,21 @@ test('checkout reads separate payment terms directly from each cart product', ()
       terms: ['SBLC', 'TT (50% advance)'],
     },
   ]);
+});
+
+test('single checkout payment-term options are shared by every cart product', () => {
+  const products = buyerCartPaymentTerms([
+    { product_id: 12, product: { name: 'Basmati Rice', payment_terms: ['LC at Sight', 'TT'] } },
+    { product_id: 18, product: { name: 'Sesame Seeds', payment_terms: ['SBLC', 'LC at Sight'] } },
+    { product_id: 24, product: { name: 'Dried Apricots', payment_terms: ['LC at Sight', 'Advance TT'] } },
+  ]);
+
+  assert.deepEqual(buyerCartCommonPaymentTerms(products), ['LC at Sight']);
+  assert.deepEqual(buyerCartCommonPaymentTerms(products.slice(0, 1)), ['LC at Sight', 'TT']);
+  assert.deepEqual(buyerCartCommonPaymentTerms([
+    ...products.slice(0, 1),
+    { key: 'missing', productName: 'Unconfigured product', terms: [] },
+  ]), []);
 });
 
 test('product gallery shows every uploaded image, ordered and without duplicate cover photos', () => {
