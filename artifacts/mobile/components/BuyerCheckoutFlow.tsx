@@ -36,6 +36,7 @@ import { amount, first, list, messageOf, record } from '@/lib/data';
 import { rowsFromResponse } from '@/lib/buyer-data';
 import { formatFobPrice } from '@/lib/format-fob-price';
 import { buyerCartPaymentTerms } from '@/lib/buyer-product-data';
+import { buyerProductUnitOfMeasure } from '@/lib/buyer-pricing';
 import { buyerCartItemMinimumQuantity, nextBuyerCartQuantity } from '@/lib/buyer-cart-flow';
 import {
   buildBuyerCheckoutNotes,
@@ -722,46 +723,43 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
                   </>
                 ) : null}
 
-                <Text style={{ color: colors.foreground, fontSize: 12, fontWeight: '700', marginTop: 16, marginBottom: 8 }}>Delivery term</Text>
                 {incotermsQuery.isLoading ? <LoadingCard label="Loading delivery terms…" lines={2} /> : null}
                 {incotermsQuery.isError ? <ErrorState message="Delivery terms could not be loaded." error={incotermsQuery.error} onRetry={() => void incotermsQuery.refetch()} /> : null}
                 {!incotermsQuery.isLoading && !incotermsQuery.isError && incotermOptions.length > 0 ? (
-                  <BuyerRfqPicker
-                    label="Delivery term"
-                    value={incoterm}
-                    options={incotermOptions}
-                    placeholder="Search and select a delivery term"
-                    testID="buyer-checkout-incoterm"
-                    emptyMessage="No delivery term found."
-                    onSelect={value => { setIncoterm(value); setTermsAccepted(false); setError(''); }}
-                  />
+                  <View style={{ marginTop: 14 }}>
+                    <BuyerRfqPicker
+                      label="Delivery term"
+                      value={incoterm}
+                      options={incotermOptions}
+                      placeholder="Search and select a delivery term"
+                      testID="buyer-checkout-incoterm"
+                      emptyMessage="No delivery term found."
+                      onSelect={value => { setIncoterm(value); setTermsAccepted(false); setError(''); }}
+                    />
+                  </View>
                 ) : null}
 
-                <Text style={{ color: colors.foreground, fontSize: 12, fontWeight: '700', marginTop: 15, marginBottom: 8 }}>Payment terms by product</Text>
                 {productPaymentTerms.map(product => (
                   <View key={product.key} style={{ marginBottom: 2 }}>
-                    <Text style={{ color: colors.mutedForeground, fontSize: 11, fontWeight: '700', marginBottom: 2 }}>
-                      {product.productName}
-                    </Text>
-                    {product.terms.length ? (
-                      <BuyerRfqPicker
-                        label="Payment term"
-                        value={paymentTermsByItem[product.key] ?? ''}
-                        options={product.terms.map(value => ({ value, label: value }))}
-                        placeholder="Select payment terms"
-                        testID={`buyer-checkout-payment-term-${product.key}`}
-                        emptyMessage="No payment term found."
-                        onSelect={value => {
-                          setPaymentTermsByItem(current => ({ ...current, [product.key]: value }));
-                          setTermsAccepted(false);
-                          setError('');
-                        }}
-                      />
-                    ) : (
+                    <BuyerRfqPicker
+                      label="Payment term"
+                      value={paymentTermsByItem[product.key] ?? ''}
+                      options={product.terms.map(value => ({ value, label: value }))}
+                      placeholder={product.terms.length ? 'Select payment terms' : 'Not configured'}
+                      disabled={!product.terms.length}
+                      testID={`buyer-checkout-payment-term-${product.key}`}
+                      emptyMessage="No payment term found."
+                      onSelect={value => {
+                        setPaymentTermsByItem(current => ({ ...current, [product.key]: value }));
+                        setTermsAccepted(false);
+                        setError('');
+                      }}
+                    />
+                    {!product.terms.length ? (
                       <Text accessibilityRole="alert" style={{ color: colors.accentText, fontSize: 11, lineHeight: 16, marginBottom: 12 }}>
                         Admin payment terms are not set for this product. Contact OG Exports before continuing.
                       </Text>
-                    )}
+                    ) : null}
                   </View>
                 ))}
 
@@ -949,7 +947,7 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
                   const product = record(item.product);
                   const quantity = amount(item, ['qty']) ?? 0;
                   const unitPrice = amount(item, ['unit_price']) ?? 0;
-                  const unit = first(item, ['unit_of_measure'], first(product, ['unit_of_measure'], 'MT'));
+                  const unit = buyerProductUnitOfMeasure(item);
                   const productName = first(product, ['name'], first(item, ['product_name'], 'Export product'));
                   return (
                     <View key={first(item, ['id'], String(index))} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10, marginTop: 11, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.glassEdge }}>

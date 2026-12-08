@@ -5,13 +5,14 @@ import {
   buyerCartPaymentTerms,
   buyerProductGalleryImages,
   buyerProductHasPdfReport,
+  buyerProductMinimumOrderLabel,
   buyerProductReportDownloadPath,
   buyerProductSpecs,
   buyerProductValues,
   resolveBuyerProductImageUrl,
 } from './buyer-product-data.ts';
 import { formatFobPrice } from './format-fob-price.ts';
-import { buyerPriceDetails } from './buyer-pricing.ts';
+import { buyerPriceDetails, buyerProductUnitOfMeasure } from './buyer-pricing.ts';
 
 test('catalogue product prices display their FOB basis and quote-only products stay unpriced', () => {
   assert.equal(formatFobPrice(1680, 'PKR'), 'FOB · PKR 1,680');
@@ -27,8 +28,36 @@ test('catalogue product prices display their FOB basis and quote-only products s
     discountPercentage: 15,
     discountAmountPerUnit: 15,
     currency: 'USD',
-    unitOfMeasure: 'kg',
+    unitOfMeasure: 'KG',
   });
+  assert.equal(buyerProductUnitOfMeasure({
+    name: 'Reed Mats (Kizraan)',
+    category: 'Natural & Woven Products',
+    unit_of_measure: 'MT',
+  }), 'm²');
+  assert.equal(buyerPriceDetails({
+    name: 'Reed Mats (Kizraan)',
+    fob: 6,
+    unit_of_measure: 'MT',
+  }).unitOfMeasure, 'm²');
+  const reedMatPrice = buyerPriceDetails({
+    name: 'Reed Mats (Kizraan)',
+    fob: 6,
+    unit_of_measure: 'MT',
+  });
+  assert.equal(formatFobPrice(reedMatPrice.salePrice, reedMatPrice.currency, reedMatPrice.unitOfMeasure), 'FOB · USD 6 / m²');
+  assert.equal(buyerPriceDetails({
+    name: 'Ground Turmeric',
+    category: { name: 'Spices, Herbs & Condiments' },
+    fob: 12,
+  }).unitOfMeasure, 'KG');
+  assert.equal(buyerPriceDetails({
+    name: 'Yellow Maize',
+    category: 'Grains & Cereals',
+    fob: 290,
+  }).unitOfMeasure, 'MT');
+  assert.equal(buyerPriceDetails({ price_unit: 'Square meter' }).unitOfMeasure, 'm²');
+  assert.equal(buyerPriceDetails({ price_unit: '40 KG Bag' }).unitOfMeasure, '40 KG Bag');
   assert.deepEqual(buyerPriceDetails({
     fob: 100,
     list_unit_price: 100,
@@ -52,6 +81,9 @@ test('buyer product price surfaces consistently show the FOB basis', () => {
   const quotation = readFileSync(new URL('../app/buyer-quotation/[id].tsx', import.meta.url), 'utf8');
 
   assert.match(homeCatalog, /displayPrice\(product\)/);
+  assert.match(homeCatalog, /buyerProductMinimumOrderLabel\(product\)/);
+  assert.match(productCard, /buyerProductMinimumOrderLabel\(product\)/);
+  assert.match(productDetails, /buyerProductMinimumOrderLabel\(product\)/);
   assert.match(productCard, /PRODUCT PRICE/);
   assert.match(productCard, /BuyerProductPrice product=\{product\}/);
   assert.match(productDetails, /BuyerProductPrice product=\{product\}/);
@@ -60,7 +92,48 @@ test('buyer product price surfaces consistently show the FOB basis', () => {
   assert.match(cart, /BuyerProductPrice product=\{item\}/);
   assert.match(cartEditor, /BuyerProductImage/);
   assert.match(checkout, /formatFobPrice\(/);
+  assert.match(checkout, /buyerProductUnitOfMeasure\(item\)/);
   assert.match(quotation, /FOB unit price:/);
+});
+
+test('container MOQ labels show the container size without the metric-ton estimate', () => {
+  assert.equal(
+    buyerProductMinimumOrderLabel({ moq: '1 × 20ft Container (~27 MT)' }),
+    '1 × 20ft container',
+  );
+  assert.equal(
+    buyerProductMinimumOrderLabel({ min_order: '1*20ft container (~25 MT)' }),
+    '1 × 20ft container',
+  );
+  assert.equal(
+    buyerProductMinimumOrderLabel({ moq: '1 × 40ft Container (~27 MT)' }),
+    '1 × 40ft container',
+  );
+  assert.equal(buyerProductMinimumOrderLabel({ moq: '20 MT' }), '20 MT');
+});
+
+test('Fresh Produce products show a 40ft reefer MOQ on cards and details', () => {
+  assert.equal(
+    buyerProductMinimumOrderLabel({
+      category: { name: 'Fresh Produce' },
+      moq: '1 × 20ft Container (~27 MT)',
+    }),
+    '1 × 40ft reefer',
+  );
+  assert.equal(
+    buyerProductMinimumOrderLabel({
+      category_name: 'Fresh Vegetables',
+      min_order: '15 MT',
+    }),
+    '1 × 40ft reefer',
+  );
+  assert.equal(
+    buyerProductMinimumOrderLabel({
+      category: { name: 'Grains & Cereals' },
+      moq: '1 × 20ft Container (~27 MT)',
+    }),
+    '1 × 20ft container',
+  );
 });
 
 test('buyer homepage product sections use consistent premium spacing', () => {
@@ -236,4 +309,37 @@ test('all Buyer product photos use URL normalization, lazy requests, and disk ca
     assert.match(surface, /BuyerProductImage/);
     assert.doesNotMatch(surface, /<Image\b/, 'product surfaces should share the cached remote-image component');
   }
+});
+
+test('product detail photos open by tapping without a full-screen overlay icon', () => {
+  const detail = readFileSync(new URL('../app/buyer-product/[id].tsx', import.meta.url), 'utf8');
+  const imageComponent = readFileSync(new URL('../components/BuyerProductImage.tsx', import.meta.url), 'utf8');
+
+  assert.match(detail, /galleryWidth = Math\.max\(1, windowWidth\)/);
+  assert.match(detail, /marginHorizontal: -20/);
+  assert.doesNotMatch(detail, /buyer-product-gallery-fullscreen|name="maximize"/);
+  assert.match(detail, /onPress=\{\(\) => setFullscreenGalleryOpen\(true\)\}/);
+  assert.match(detail, /presentationStyle="fullScreen"/);
+  assert.match(detail, /contentFit="contain"/);
+  assert.match(detail, /testID="buyer-product-gallery-close"/);
+  assert.match(imageComponent, /contentFit = 'cover'/);
+});
+
+test('product photo reaches the top without category or approval badges', () => {
+  const detail = readFileSync(new URL('../app/buyer-product/[id].tsx', import.meta.url), 'utf8');
+  const rootLayout = readFileSync(new URL('../app/_layout.tsx', import.meta.url), 'utf8');
+  const screen = readFileSync(new URL('../components/InvestorUI.tsx', import.meta.url), 'utf8');
+
+  assert.match(detail, /hideHeader\s+refreshable\s+edgeToEdgeTop/);
+  assert.match(detail, /overlay=\{\(/);
+  assert.match(detail, /testID="buyer-product-header-back"/);
+  assert.doesNotMatch(detail, /buyer-product-trust-badges|OG approved|categoryName\(product\)/);
+  assert.match(detail, /top: insets\.top \+ 8/);
+  assert.match(detail, /goBackOrReplace\('\/\(buyer-tabs\)\/buyer-products'\)/);
+  assert.doesNotMatch(detail, /buyer-product-header-title|Product details<\/Text>/);
+  assert.match(screen, /edgeToEdgeTop\s*\?\s*0/);
+  assert.match(screen, /overlay\?: React\.ReactNode/);
+  assert.match(screen, /pointerEvents="box-none" style=\{\[StyleSheet\.absoluteFill, \{ zIndex: 30, elevation: 30 \}\]\}/);
+  assert.match(rootLayout, /name="buyer-product\/\[id\]" options=\{\{ headerShown: false \}\}/);
+  assert.match(rootLayout, /Platform\.OS === 'android' && !isBuyerProductDetails/);
 });

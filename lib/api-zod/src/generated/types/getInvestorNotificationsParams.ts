@@ -6,7 +6,14 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type GetBuyerRfqsParams = {
-per_page?: number;
+export type GetInvestorNotificationsParams = {
+/**
+ * @minimum 1
+ */
 page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+per_page?: number;
 };

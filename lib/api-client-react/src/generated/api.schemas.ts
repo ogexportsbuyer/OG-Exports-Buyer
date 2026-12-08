@@ -1034,25 +1034,25 @@ export interface InvestorNotificationsResponse {
   [key: string]: unknown;
  }
 
-export type DevicePushTokenRegistrationPlatform = typeof DevicePushTokenRegistrationPlatform[keyof typeof DevicePushTokenRegistrationPlatform];
+export type InvestorPushTokenRegistrationPlatform = typeof InvestorPushTokenRegistrationPlatform[keyof typeof InvestorPushTokenRegistrationPlatform];
 
 
-export const DevicePushTokenRegistrationPlatform = {
+export const InvestorPushTokenRegistrationPlatform = {
   ios: 'ios',
   android: 'android',
 } as const;
 
-export interface DevicePushTokenRegistration {
+export interface InvestorPushTokenRegistration {
   /**
      * @minLength 20
      * @maxLength 256
      * @pattern ^Expo(nent)?PushToken\[[A-Za-z0-9._-]+\]$
      */
   expo_push_token: string;
-  platform: DevicePushTokenRegistrationPlatform;
+  platform: InvestorPushTokenRegistrationPlatform;
 }
 
-export interface DevicePushTokenRevocation {
+export interface InvestorPushTokenRevocation {
   /**
      * @minLength 20
      * @maxLength 256
@@ -1120,38 +1120,6 @@ export interface InvestorNotificationPushEvent {
   href: string;
 }
 
-export type InvestorProfileUpdatePreferencesLanguage = typeof InvestorProfileUpdatePreferencesLanguage[keyof typeof InvestorProfileUpdatePreferencesLanguage];
-
-
-export const InvestorProfileUpdatePreferencesLanguage = {
-  en: 'en',
-  ur: 'ur',
-  ar: 'ar',
-  ru: 'ru',
-  'zh-CN': 'zh-CN',
-  fr: 'fr',
-  es: 'es',
-  de: 'de',
-} as const;
-
-export type InvestorProfileUpdatePreferencesAppearance = typeof InvestorProfileUpdatePreferencesAppearance[keyof typeof InvestorProfileUpdatePreferencesAppearance];
-
-
-export const InvestorProfileUpdatePreferencesAppearance = {
-  light: 'light',
-  dark: 'dark',
-  system: 'system',
-} as const;
-
-export type InvestorProfileUpdatePreferencesTheme = typeof InvestorProfileUpdatePreferencesTheme[keyof typeof InvestorProfileUpdatePreferencesTheme];
-
-
-export const InvestorProfileUpdatePreferencesTheme = {
-  light: 'light',
-  dark: 'dark',
-  system: 'system',
-} as const;
-
 /**
  * Selecting a currency converts the actual wallet balance and changes future wallet operations.
  */
@@ -1166,15 +1134,10 @@ export const InvestorProfileUpdatePreferencesCurrency = {
 } as const;
 
 export type InvestorProfileUpdatePreferences = {
-  language?: InvestorProfileUpdatePreferencesLanguage;
-  appearance?: InvestorProfileUpdatePreferencesAppearance;
-  theme?: InvestorProfileUpdatePreferencesTheme;
   /** Selecting a currency converts the actual wallet balance and changes future wallet operations. */
   currency?: InvestorProfileUpdatePreferencesCurrency;
   [key: string]: unknown;
  };
-
-export type InvestorProfileUpdateMeta = { [key: string]: unknown };
 
 export interface InvestorProfileUpdate {
   /**
@@ -1193,7 +1156,6 @@ export interface InvestorProfileUpdate {
      */
   country?: string;
   preferences?: InvestorProfileUpdatePreferences;
-  meta?: InvestorProfileUpdateMeta;
 }
 
 /**
@@ -1341,154 +1303,19 @@ export interface BankAccountReviewInput {
   notes?: string | null;
 }
 
-export interface BuyerQuotationMessageInput {
-  /**
-     * @minLength 1
-     * @maxLength 5000
-     */
-  body: string;
-}
-
-export interface BuyerVoiceTranslationConsentInput {
-  enabled: boolean;
-}
-
-export interface BuyerProduct {
-  /** @nullable */
-  fob?: number | string | null;
-  /** @nullable */
-  price?: number | string | null;
-  /** @nullable */
-  currency?: string | null;
-  /**
-     * Unit used for the advertised FOB rate, such as MT, kg, m2, or piece.
-     * @maxLength 32
-     */
-  unit_of_measure?: string;
-  /**
-     * Admin-managed discount applied to the product's FOB unit price.
-     * @minimum 0
-     * @maximum 99.99
-     */
-  discount_percentage?: number;
-  /** @nullable */
-  discounted_unit_price?: number | null;
-  discount_amount_per_unit?: number;
-  [key: string]: unknown;
- }
-
-export interface BuyerProductPageResponse {
-  data?: BuyerProduct[];
-  [key: string]: unknown;
- }
-
-export interface BuyerCartItemPricing {
-  qty?: number | string;
-  /** @nullable */
-  currency?: string | null;
-  /** @nullable */
-  list_unit_price?: number | null;
-  /** Current server-calculated discounted FOB unit price. */
-  unit_price?: number | string;
-  /**
-     * @minimum 0
-     * @maximum 99.99
-     */
-  discount_percentage?: number;
-  discount_amount_per_unit?: number;
-  unit_of_measure?: string;
-  product?: BuyerProduct;
-  [key: string]: unknown;
- }
-
-export type BuyerCartResponseData = {
-  items?: BuyerCartItemPricing[];
-  [key: string]: unknown;
- };
-
-export interface BuyerCartResponse {
-  data?: BuyerCartResponseData;
-  [key: string]: unknown;
- }
-
-export type BuyerTradeValueSummaryCurrency = typeof BuyerTradeValueSummaryCurrency[keyof typeof BuyerTradeValueSummaryCurrency];
-
-
-export const BuyerTradeValueSummaryCurrency = {
-  USD: 'USD',
-} as const;
-
-export interface BuyerTradeValueSummary {
-  currency: BuyerTradeValueSummaryCurrency;
-  total_purchase_value_usd: number;
-  completed_trade_value_usd: number;
-  processing_trade_value_usd: number;
-  /**
-     * Savings only from order items with a saved order-time discount snapshot.
-     * @nullable
-     */
-  discount_savings_usd: number | null;
-}
-
-export type BuyerDashboardResponseData = {
-  trade_value_summary?: BuyerTradeValueSummary;
-  [key: string]: unknown;
- };
-
-export interface BuyerDashboardResponse {
-  data?: BuyerDashboardResponseData;
-  [key: string]: unknown;
- }
-
 export interface JsonObject { [key: string]: unknown }
 
-export type GetProductsParams = {
-search?: string;
-category?: string;
-featured?: boolean;
-per_page?: number;
-page?: number;
-};
-
-export type GetBuyerRfqsParams = {
-per_page?: number;
-page?: number;
-};
-
-export type GetBuyerQuotationsParams = {
-per_page?: number;
-page?: number;
-};
-
-export type GetBuyerOrdersParams = {
-per_page?: number;
-page?: number;
-status?: string;
-search?: string;
-};
-
-export type GetBuyerShipmentsParams = {
-per_page?: number;
-page?: number;
-status?: string;
-};
-
-export type GetBuyerDocumentsParams = {
-per_page?: number;
-page?: number;
-type?: string;
-shipment_id?: number;
-order_id?: number;
-};
-
-export type GetBuyerPaymentHistoryParams = {
-per_page?: number;
-page?: number;
-};
-
 export type GetInvestorProjectsParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
 status?: string;
 type?: string;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
 per_page?: number;
 };
 
@@ -1599,6 +1426,34 @@ export type GetInvestorStatementParams = {
  * @pattern ^\d{4}-(0[1-9]|1[0-2])$
  */
 month?: string;
+};
+
+export type GetInvestorNotificationsParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+per_page?: number;
+};
+
+export type GetInvestorSupportTicketsParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+per_page?: number;
+/**
+ * @maxLength 100
+ */
+search?: string;
 };
 
 export type GetAdminInvestmentProjectsParams = {

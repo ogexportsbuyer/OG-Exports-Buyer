@@ -988,6 +988,20 @@ export const additionalLocaleTranslations: Readonly<Record<string, Readonly<Reco
     "es": "Llegada estimada",
     "de": "Voraussichtliche Ankunft"
   },
+  "Estimated departure": {
+    "ru": "Ожидаемое отправление",
+    "zh-CN": "预计出发时间",
+    "fr": "Départ estimé",
+    "es": "Salida estimada",
+    "de": "Voraussichtliche Abfahrt"
+  },
+  "Estimated shipment dates": {
+    "ru": "Ожидаемые даты отправления",
+    "zh-CN": "预计发货日期",
+    "fr": "Dates d’expédition estimées",
+    "es": "Fechas estimadas de envío",
+    "de": "Voraussichtliche Versanddaten"
+  },
   "Expected trade cycle": {
     "ru": "Ожидаемый торговый цикл",
     "zh-CN": "预期交易周期",
@@ -6966,6 +6980,27 @@ export const additionalLocaleTranslations: Readonly<Record<string, Readonly<Reco
     "es": "Soporte por WhatsApp",
     "de": "WhatsApp-Support"
   },
+  "Live chat": {
+    "ru": "Онлайн-чат",
+    "zh-CN": "在线聊天",
+    "fr": "Chat en direct",
+    "es": "Chat en vivo",
+    "de": "Live-Chat"
+  },
+  "Choose the support option that best fits your needs.": {
+    "ru": "Выберите наиболее подходящий для вас вариант поддержки.",
+    "zh-CN": "请选择最适合您需求的支持方式。",
+    "fr": "Choisissez l'option d'assistance la mieux adaptée à vos besoins.",
+    "es": "Elige la opción de asistencia que mejor se adapte a tus necesidades.",
+    "de": "Wählen Sie die Support-Option, die am besten zu Ihrem Anliegen passt."
+  },
+  "Sign in to message OG Exports support and follow replies.": {
+    "ru": "Войдите, чтобы написать в службу поддержки OG Exports и получать ответы.",
+    "zh-CN": "登录后即可联系 OG Exports 支持团队并查看回复。",
+    "fr": "Connectez-vous pour écrire au support OG Exports et suivre les réponses.",
+    "es": "Inicia sesión para escribir al equipo de soporte de OG Exports y consultar las respuestas.",
+    "de": "Melden Sie sich an, um den OG Exports-Support zu kontaktieren und Antworten zu verfolgen."
+  },
   "Chat with OG Exports Support": {
     "ru": "Чат с поддержкой OG Exports",
     "zh-CN": "联系OG Exports客服",
@@ -8757,6 +8792,20 @@ export const additionalLocaleTranslations: Readonly<Record<string, Readonly<Reco
     "fr": "Fermer les filtres de produits",
     "es": "Cerrar filtros de productos",
     "de": "Produktfilter schließen"
+  },
+  "Close product photos": {
+    "ru": "Закрыть фотографии товара",
+    "zh-CN": "关闭产品图片",
+    "fr": "Fermer les photos du produit",
+    "es": "Cerrar las fotos del producto",
+    "de": "Produktfotos schließen"
+  },
+  "View product photos full screen": {
+    "ru": "Посмотреть фотографии товара на весь экран",
+    "zh-CN": "全屏查看产品图片",
+    "fr": "Afficher les photos du produit en plein écran",
+    "es": "Ver las fotos del producto en pantalla completa",
+    "de": "Produktfotos im Vollbild anzeigen"
   },
   "Close support options": {
     "ru": "Закрыть опции поддержки",
@@ -12461,6 +12510,13 @@ export const additionalLocaleTranslations: Readonly<Record<string, Readonly<Reco
     "es": "Seleccionar condiciones de pago",
     "de": "Zahlungsbedingungen auswählen"
   },
+  "Not configured": {
+    "ru": "Не настроено администратором",
+    "zh-CN": "管理员尚未设置",
+    "fr": "Non configuré",
+    "es": "No configurado",
+    "de": "Nicht konfiguriert"
+  },
   "selected": {
     "ru": "выбрано",
     "zh-CN": "已选",
@@ -14567,5 +14623,257 @@ export const additionalLocaleTranslations: Readonly<Record<string, Readonly<Reco
     "fr": "Graines et oléagineux",
     "es": "Semillas y oleaginosas",
     "de": "Samen und Ölsaaten"
+  },
+  "Loading company verification…": {
+    "ru": "Загрузка проверки компании…",
+    "zh-CN": "正在加载公司验证…",
+    "fr": "Chargement de la vérification de l’entreprise…",
+    "es": "Cargando la verificación de la empresa…",
+    "de": "Unternehmensprüfung wird geladen…"
+  },
+  "Company verification could not be loaded.": {
+    "ru": "Не удалось загрузить проверку компании.",
+    "zh-CN": "无法加载公司验证信息。",
+    "fr": "Impossible de charger la vérification de l’entreprise.",
+    "es": "No se pudo cargar la verificación de la empresa.",
+    "de": "Die Unternehmensprüfung konnte nicht geladen werden."
+  },
+  "Company verification": {
+    "ru": "Проверка компании",
+    "zh-CN": "公司验证",
+    "fr": "Vérification de l’entreprise",
+    "es": "Verificación de la empresa",
+    "de": "Unternehmensprüfung"
+  },
+  "Required documents": {
+    "ru": "Обязательные документы",
+    "zh-CN": "必需文件",
+    "fr": "Documents requis",
+    "es": "Documentos obligatorios",
+    "de": "Erforderliche Dokumente"
+  },
+  "Next required item": {
+    "ru": "Следующий обязательный документ",
+    "zh-CN": "下一项必需材料",
+    "fr": "Prochain élément requis",
+    "es": "Siguiente requisito",
+    "de": "Nächster erforderlicher Nachweis"
+  },
+  "Required documents uploaded": {
+    "ru": "Загруженные обязательные документы",
+    "zh-CN": "已上传的必需文件",
+    "fr": "Documents requis téléversés",
+    "es": "Documentos obligatorios cargados",
+    "de": "Hochgeladene erforderliche Dokumente"
+  },
+  "Required document": {
+    "ru": "Обязательный документ",
+    "zh-CN": "必需文件",
+    "fr": "Document requis",
+    "es": "Documento obligatorio",
+    "de": "Erforderliches Dokument"
+  },
+  "Required company documents": {
+    "ru": "Обязательные документы компании",
+    "zh-CN": "公司必需文件",
+    "fr": "Documents obligatoires de l’entreprise",
+    "es": "Documentos obligatorios de la empresa",
+    "de": "Erforderliche Unternehmensdokumente"
+  },
+  "Upload the listed records. OG Exports compliance will review each submission.": {
+    "ru": "Загрузите перечисленные документы. Отдел комплаенса OG Exports проверит каждую отправку.",
+    "zh-CN": "请上传所列文件。OG Exports 合规团队会审核每份提交材料。",
+    "fr": "Téléversez les documents indiqués. L’équipe conformité d’OG Exports examinera chaque envoi.",
+    "es": "Sube los documentos indicados. El equipo de cumplimiento de OG Exports revisará cada envío.",
+    "de": "Laden Sie die aufgeführten Unterlagen hoch. Das Compliance-Team von OG Exports prüft jede Einreichung."
+  },
+  "verified": {
+    "ru": "проверено",
+    "zh-CN": "已验证",
+    "fr": "vérifié",
+    "es": "verificado",
+    "de": "verifiziert"
+  },
+  "in review": {
+    "ru": "на проверке",
+    "zh-CN": "审核中",
+    "fr": "en cours d’examen",
+    "es": "en revisión",
+    "de": "in Prüfung"
+  },
+  "need action": {
+    "ru": "требуется действие",
+    "zh-CN": "需要处理",
+    "fr": "action requise",
+    "es": "requiere acción",
+    "de": "Aktion erforderlich"
+  },
+  "Compliance verification": {
+    "ru": "Проверка соответствия",
+    "zh-CN": "合规审核",
+    "fr": "Vérification de conformité",
+    "es": "Verificación de cumplimiento",
+    "de": "Compliance-Prüfung"
+  },
+  "Required": {
+    "ru": "Обязательно",
+    "zh-CN": "必需",
+    "fr": "Requis",
+    "es": "Obligatorio",
+    "de": "Erforderlich"
+  },
+  "Company": {
+    "ru": "Компания",
+    "zh-CN": "公司",
+    "fr": "Entreprise",
+    "es": "Empresa",
+    "de": "Unternehmen"
+  },
+  "Company details": {
+    "ru": "Данные компании",
+    "zh-CN": "公司信息",
+    "fr": "Informations sur l’entreprise",
+    "es": "Datos de la empresa",
+    "de": "Unternehmensdaten"
+  },
+  "Add your registered business information.": {
+    "ru": "Добавьте сведения о зарегистрированной компании.",
+    "zh-CN": "填写已注册企业的信息。",
+    "fr": "Ajoutez les informations de votre entreprise enregistrée.",
+    "es": "Añade los datos de tu empresa registrada.",
+    "de": "Fügen Sie die Angaben zu Ihrem eingetragenen Unternehmen hinzu."
+  },
+  "Submit the four records required for company verification.": {
+    "ru": "Предоставьте четыре документа, необходимых для проверки компании.",
+    "zh-CN": "提交公司验证所需的四份文件。",
+    "fr": "Fournissez les quatre documents requis pour vérifier l’entreprise.",
+    "es": "Presenta los cuatro documentos necesarios para verificar la empresa.",
+    "de": "Reichen Sie die vier für die Unternehmensprüfung erforderlichen Unterlagen ein."
+  },
+  "Company contacts": {
+    "ru": "Контакты компании",
+    "zh-CN": "公司联系人",
+    "fr": "Contacts de l’entreprise",
+    "es": "Contactos de la empresa",
+    "de": "Unternehmenskontakte"
+  },
+  "Optional: add people OG Exports can reach.": {
+    "ru": "Необязательно: добавьте контактных лиц для связи с OG Exports.",
+    "zh-CN": "选填：添加 OG Exports 可以联系的人员。",
+    "fr": "Facultatif : ajoutez des personnes qu’OG Exports peut contacter.",
+    "es": "Opcional: añade personas con las que OG Exports pueda contactar.",
+    "de": "Optional: Fügen Sie Personen hinzu, die OG Exports kontaktieren kann."
+  },
+  "Optional: save terms for future requests.": {
+    "ru": "Необязательно: сохраните условия для будущих запросов.",
+    "zh-CN": "选填：保存条款以便用于以后的请求。",
+    "fr": "Facultatif : enregistrez les conditions pour de futures demandes.",
+    "es": "Opcional: guarda las condiciones para futuras solicitudes.",
+    "de": "Optional: Speichern Sie Bedingungen für zukünftige Anfragen."
+  },
+  "Contacts": {
+    "ru": "Контакты",
+    "zh-CN": "联系人",
+    "fr": "Contacts",
+    "es": "Contactos",
+    "de": "Kontakte"
+  },
+  "Optional": {
+    "ru": "Необязательно",
+    "zh-CN": "选填",
+    "fr": "Facultatif",
+    "es": "Opcional",
+    "de": "Optional"
+  },
+  "Start here": {
+    "ru": "Начните здесь",
+    "zh-CN": "从这里开始",
+    "fr": "Commencez ici",
+    "es": "Empieza aquí",
+    "de": "Hier beginnen"
+  },
+  "Add company details": {
+    "ru": "Добавить данные компании",
+    "zh-CN": "添加公司信息",
+    "fr": "Ajouter les informations de l’entreprise",
+    "es": "Añadir datos de la empresa",
+    "de": "Unternehmensdaten hinzufügen"
+  },
+  "Complete required documents": {
+    "ru": "Загрузить обязательные документы",
+    "zh-CN": "补齐必需文件",
+    "fr": "Fournir les documents requis",
+    "es": "Completar los documentos obligatorios",
+    "de": "Erforderliche Dokumente vervollständigen"
+  },
+  "View verification": {
+    "ru": "Статус проверки",
+    "zh-CN": "查看验证状态",
+    "fr": "Voir la vérification",
+    "es": "Verificación",
+    "de": "Prüfstatus ansehen"
+  },
+  "All required documents are verified.": {
+    "ru": "Все обязательные документы проверены.",
+    "zh-CN": "所有必需文件均已验证。",
+    "fr": "Tous les documents requis sont vérifiés.",
+    "es": "Todos los documentos obligatorios están verificados.",
+    "de": "Alle erforderlichen Dokumente sind verifiziert."
+  },
+  "Submitted documents are in compliance review.": {
+    "ru": "Отправленные документы проверяются отделом комплаенса.",
+    "zh-CN": "已提交的文件正在进行合规审核。",
+    "fr": "Les documents envoyés sont en cours d’examen de conformité.",
+    "es": "Los documentos enviados están en revisión de cumplimiento.",
+    "de": "Die eingereichten Dokumente werden auf Compliance geprüft."
+  },
+  "Review your company verification status.": {
+    "ru": "Проверьте статус проверки компании.",
+    "zh-CN": "查看公司的验证状态。",
+    "fr": "Consultez le statut de vérification de votre entreprise.",
+    "es": "Consulta el estado de verificación de tu empresa.",
+    "de": "Prüfen Sie den Status der Unternehmensprüfung."
+  },
+  "Add your business details to get started": {
+    "ru": "Добавьте данные компании, чтобы начать",
+    "zh-CN": "添加企业信息以开始",
+    "fr": "Ajoutez les informations de votre entreprise pour commencer",
+    "es": "Añade los datos de tu empresa para empezar",
+    "de": "Fügen Sie Ihre Unternehmensdaten hinzu, um zu beginnen"
+  },
+  "Company details saved. Next, upload the four required verification documents.": {
+    "ru": "Данные компании сохранены. Теперь загрузите четыре документа, необходимых для проверки.",
+    "zh-CN": "公司信息已保存。接下来请上传验证所需的四份文件。",
+    "fr": "Les informations de l’entreprise sont enregistrées. Téléversez ensuite les quatre documents requis pour la vérification.",
+    "es": "Se guardaron los datos de la empresa. Ahora sube los cuatro documentos necesarios para la verificación.",
+    "de": "Die Unternehmensdaten wurden gespeichert. Laden Sie als Nächstes die vier erforderlichen Prüfungsunterlagen hoch."
+  },
+  "All required documents are submitted. Company contacts and trade preferences are optional.": {
+    "ru": "Все обязательные документы отправлены. Контакты компании и торговые предпочтения необязательны.",
+    "zh-CN": "所有必需文件均已提交。公司联系人和贸易偏好为选填项。",
+    "fr": "Tous les documents requis sont envoyés. Les contacts de l’entreprise et les préférences commerciales sont facultatifs.",
+    "es": "Ya se enviaron todos los documentos obligatorios. Los contactos de la empresa y las preferencias comerciales son opcionales.",
+    "de": "Alle erforderlichen Dokumente wurden eingereicht. Unternehmenskontakte und Handelseinstellungen sind optional."
+  },
+  "Trade preferences": {
+    "ru": "Торговые предпочтения",
+    "zh-CN": "贸易偏好",
+    "fr": "Préférences commerciales",
+    "es": "Preferencias comerciales",
+    "de": "Handelseinstellungen"
+  },
+  "Required document upload progress": {
+    "ru": "Загрузка обязательных документов",
+    "zh-CN": "必需文件上传进度",
+    "fr": "Progression du téléversement des documents requis",
+    "es": "Progreso de carga de documentos obligatorios",
+    "de": "Fortschritt beim Hochladen erforderlicher Dokumente"
+  },
+  "Shipment progress": {
+    "ru": "Ход доставки",
+    "zh-CN": "货运进度",
+    "fr": "Progression de l’expédition",
+    "es": "Progreso del envío",
+    "de": "Sendungsfortschritt"
   }
 };

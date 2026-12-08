@@ -6,7 +6,18 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type GetBuyerQuotationsParams = {
-per_page?: number;
+export type GetInvestorSupportTicketsParams = {
+/**
+ * @minimum 1
+ */
 page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+per_page?: number;
+/**
+ * @maxLength 100
+ */
+search?: string;
 };

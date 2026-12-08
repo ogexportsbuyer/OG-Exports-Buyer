@@ -5,14 +5,14 @@
  * OG Exports investor and administrator API, generated from the Laravel API contract
  * OpenAPI spec version: 1.0.0
  */
-import type { DevicePushTokenRegistrationPlatform } from './devicePushTokenRegistrationPlatform';
+import type { InvestorPushTokenRegistrationPlatform } from './investorPushTokenRegistrationPlatform';
 
-export interface DevicePushTokenRegistration {
+export interface InvestorPushTokenRegistration {
   /**
      * @minLength 20
      * @maxLength 256
      * @pattern ^Expo(nent)?PushToken\[[A-Za-z0-9._-]+\]$
      */
   expo_push_token: string;
-  platform: DevicePushTokenRegistrationPlatform;
+  platform: InvestorPushTokenRegistrationPlatform;
 }

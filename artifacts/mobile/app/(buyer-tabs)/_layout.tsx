@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '@/hooks/useColors';
 import { useAppPreferences } from '@/context/AppPreferencesContext';
 import { translateUi } from '@/lib/strings';
-import { useMotion } from '@/lib/motion';
+import { MOTION, useMotion } from '@/lib/motion';
 import { TabBarBehaviorProvider, useTabBarBehavior } from '@/context/TabBarBehaviorContext';
 import { GlassLayers } from '@/components/GlassSurface';
 
@@ -38,6 +38,22 @@ function BuyerTabIcon({
   isDashboard: boolean;
 }) {
   const colors = useColors();
+  const { reduceMotion } = useMotion();
+  const iconScale = React.useRef(new Animated.Value(1)).current;
+  React.useEffect(() => {
+    if (reduceMotion) {
+      iconScale.setValue(1);
+      return;
+    }
+    const animation = Animated.spring(iconScale, {
+      toValue: focused ? 1.08 : 1,
+      ...MOTION.spring,
+      useNativeDriver: true,
+      isInteraction: false,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [focused, iconScale, reduceMotion]);
   const iconColor = focused
     ? Platform.OS === 'android' ? colors.navigationAccent : colors.accentForeground
     : colors.mutedForeground;
@@ -48,7 +64,9 @@ function BuyerTabIcon({
   return (
     <View style={styles.tabIconFrame}>
       <View style={[styles.tabIconBadge, focused && Platform.OS !== 'android' && { backgroundColor: colors.accentSurface }]}>
-        {icon}
+        <Animated.View style={{ transform: [{ scale: iconScale }] }}>
+          {icon}
+        </Animated.View>
       </View>
     </View>
   );
@@ -74,8 +92,6 @@ function NativeLayout() {
   const colors = useColors();
   const { visible } = useTabBarBehavior();
   const { preferences } = useAppPreferences();
-  const pathname = usePathname();
-  const hideForBuyerMessages = pathname.split('/').includes('buyer-messages');
   const t = (value: string) => translateUi(value, preferences.language);
   return (
     <NativeTabs
@@ -84,7 +100,7 @@ function NativeLayout() {
       indicatorColor={colors.accentSurface}
       labelStyle={{ default: { color: colors.mutedForeground }, selected: { color: colors.accentText, fontWeight: '600' } }}
       backgroundColor={colors.card}
-      hidden={!visible || hideForBuyerMessages}
+      hidden={!visible}
       minimizeBehavior="never"
     >
       <NativeTabs.Trigger name="buyer-home"><NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} /><NativeTabs.Trigger.Label>{t('Home')}</NativeTabs.Trigger.Label></NativeTabs.Trigger>
@@ -101,8 +117,6 @@ function ClassicLayout() {
   const { preferences, resolvedAppearance } = useAppPreferences();
   const insets = useSafeAreaInsets();
   const { visible } = useTabBarBehavior();
-  const pathname = usePathname();
-  const hideForBuyerMessages = pathname.split('/').includes('buyer-messages');
   const { reduceMotion } = useMotion();
   const isWeb = Platform.OS === 'web';
   const isAndroid = Platform.OS === 'android';
@@ -127,7 +141,7 @@ function ClassicLayout() {
       tabBarActiveTintColor: isAndroid ? colors.navigationAccent : colors.accentText,
       tabBarInactiveTintColor: colors.mutedForeground,
       tabBarStyle: {
-        display: hideForBuyerMessages ? 'none' : 'flex',
+        display: 'flex',
         position: 'absolute', left: 14, right: 14,
         bottom: isWeb ? 0 : isAndroid ? Math.max(insets.bottom - 4, 8) : Math.max(insets.bottom, 10),
         height: isWeb ? 84 : 70,
@@ -188,8 +202,11 @@ function ClassicLayout() {
 }
 
 export default function BuyerTabLayout() {
+  const pathname = usePathname();
+  const keepNavigationVisible = pathname.split('/').includes('buyer-messages');
+
   return (
-    <TabBarBehaviorProvider>
+    <TabBarBehaviorProvider alwaysVisible={keepNavigationVisible}>
       {isLiquidGlassAvailable() ? <NativeLayout /> : <ClassicLayout />}
     </TabBarBehaviorProvider>
   );

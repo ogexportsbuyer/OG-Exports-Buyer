@@ -9,636 +9,6 @@ import * as zod from 'zod';
 
 
 /**
- * @summary List website-approved products
- */
-export const GetProductsQueryParams = zod.object({
-  "search": zod.coerce.string().optional(),
-  "category": zod.coerce.string().optional(),
-  "featured": zod.coerce.boolean().optional(),
-  "per_page": zod.coerce.number().int().optional(),
-  "page": zod.coerce.number().int().optional()
-})
-
-export const getProductsResponseDataItemUnitOfMeasureMax = 32;
-
-export const getProductsResponseDataItemDiscountPercentageMin = 0;
-export const getProductsResponseDataItemDiscountPercentageMax = 99.99;
-
-
-
-export const GetProductsResponse = zod.object({
-  "data": zod.array(zod.object({
-  "fob": zod.union([zod.number(),zod.string()]).nullish(),
-  "price": zod.union([zod.number(),zod.string()]).nullish(),
-  "currency": zod.string().nullish(),
-  "unit_of_measure": zod.string().max(getProductsResponseDataItemUnitOfMeasureMax).optional().describe('Unit used for the advertised FOB rate, such as MT, kg, m2, or piece.'),
-  "discount_percentage": zod.number().min(getProductsResponseDataItemDiscountPercentageMin).max(getProductsResponseDataItemDiscountPercentageMax).optional().describe('Admin-managed discount applied to the product\'s FOB unit price.'),
-  "discounted_unit_price": zod.number().nullish(),
-  "discount_amount_per_unit": zod.number().optional()
-})).optional()
-})
-
-
-/**
- * @summary List public product categories
- */
-export const GetProductCategoriesResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary List destination countries
- */
-export const GetCountriesResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary List ports for a destination country
- */
-export const GetCountryPortsParams = zod.object({
-  "country": zod.coerce.number().int()
-})
-
-export const GetCountryPortsResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary List available delivery terms
- */
-export const GetIncotermsResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Get the signed-in buyer executive dashboard
- */
-export const GetBuyerDashboardResponse = zod.object({
-  "data": zod.object({
-  "trade_value_summary": zod.object({
-  "currency": zod.enum(['USD']),
-  "total_purchase_value_usd": zod.number(),
-  "completed_trade_value_usd": zod.number(),
-  "processing_trade_value_usd": zod.number(),
-  "discount_savings_usd": zod.number().nullable().describe('Savings only from order items with a saved order-time discount snapshot.')
-}).optional()
-}).optional()
-})
-
-
-/**
- * @summary Get signed-in buyer order and spending analytics
- */
-export const GetBuyerAnalyticsResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary List active payment methods
- */
-export const GetPaymentMethodsResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Get the signed-in buyer cart
- */
-export const getBuyerCartResponseDataItemsItemDiscountPercentageMin = 0;
-export const getBuyerCartResponseDataItemsItemDiscountPercentageMax = 99.99;
-
-export const getBuyerCartResponseDataItemsItemProductUnitOfMeasureMax = 32;
-
-export const getBuyerCartResponseDataItemsItemProductDiscountPercentageMin = 0;
-export const getBuyerCartResponseDataItemsItemProductDiscountPercentageMax = 99.99;
-
-
-
-export const GetBuyerCartResponse = zod.object({
-  "data": zod.object({
-  "items": zod.array(zod.object({
-  "qty": zod.union([zod.number().int(),zod.number(),zod.string()]).optional(),
-  "currency": zod.string().nullish(),
-  "list_unit_price": zod.number().nullish(),
-  "unit_price": zod.union([zod.number().describe('Current server-calculated discounted FOB unit price.'),zod.string().describe('Current server-calculated discounted FOB unit price.')]).optional().describe('Current server-calculated discounted FOB unit price.'),
-  "discount_percentage": zod.number().min(getBuyerCartResponseDataItemsItemDiscountPercentageMin).max(getBuyerCartResponseDataItemsItemDiscountPercentageMax).optional(),
-  "discount_amount_per_unit": zod.number().optional(),
-  "unit_of_measure": zod.string().optional(),
-  "product": zod.object({
-  "fob": zod.union([zod.number(),zod.string()]).nullish(),
-  "price": zod.union([zod.number(),zod.string()]).nullish(),
-  "currency": zod.string().nullish(),
-  "unit_of_measure": zod.string().max(getBuyerCartResponseDataItemsItemProductUnitOfMeasureMax).optional().describe('Unit used for the advertised FOB rate, such as MT, kg, m2, or piece.'),
-  "discount_percentage": zod.number().min(getBuyerCartResponseDataItemsItemProductDiscountPercentageMin).max(getBuyerCartResponseDataItemsItemProductDiscountPercentageMax).optional().describe('Admin-managed discount applied to the product\'s FOB unit price.'),
-  "discounted_unit_price": zod.number().nullish(),
-  "discount_amount_per_unit": zod.number().optional()
-}).optional()
-})).optional()
-}).optional()
-})
-
-
-/**
- * @summary Add an approved product to the buyer cart
- */
-export const AddBuyerCartItemBody = zod.record(zod.string(), zod.unknown())
-
-export const addBuyerCartItemResponseDataItemsItemDiscountPercentageMin = 0;
-export const addBuyerCartItemResponseDataItemsItemDiscountPercentageMax = 99.99;
-
-export const addBuyerCartItemResponseDataItemsItemProductUnitOfMeasureMax = 32;
-
-export const addBuyerCartItemResponseDataItemsItemProductDiscountPercentageMin = 0;
-export const addBuyerCartItemResponseDataItemsItemProductDiscountPercentageMax = 99.99;
-
-
-
-export const AddBuyerCartItemResponse = zod.object({
-  "data": zod.object({
-  "items": zod.array(zod.object({
-  "qty": zod.union([zod.number().int(),zod.number(),zod.string()]).optional(),
-  "currency": zod.string().nullish(),
-  "list_unit_price": zod.number().nullish(),
-  "unit_price": zod.union([zod.number().describe('Current server-calculated discounted FOB unit price.'),zod.string().describe('Current server-calculated discounted FOB unit price.')]).optional().describe('Current server-calculated discounted FOB unit price.'),
-  "discount_percentage": zod.number().min(addBuyerCartItemResponseDataItemsItemDiscountPercentageMin).max(addBuyerCartItemResponseDataItemsItemDiscountPercentageMax).optional(),
-  "discount_amount_per_unit": zod.number().optional(),
-  "unit_of_measure": zod.string().optional(),
-  "product": zod.object({
-  "fob": zod.union([zod.number(),zod.string()]).nullish(),
-  "price": zod.union([zod.number(),zod.string()]).nullish(),
-  "currency": zod.string().nullish(),
-  "unit_of_measure": zod.string().max(addBuyerCartItemResponseDataItemsItemProductUnitOfMeasureMax).optional().describe('Unit used for the advertised FOB rate, such as MT, kg, m2, or piece.'),
-  "discount_percentage": zod.number().min(addBuyerCartItemResponseDataItemsItemProductDiscountPercentageMin).max(addBuyerCartItemResponseDataItemsItemProductDiscountPercentageMax).optional().describe('Admin-managed discount applied to the product\'s FOB unit price.'),
-  "discounted_unit_price": zod.number().nullish(),
-  "discount_amount_per_unit": zod.number().optional()
-}).optional()
-})).optional()
-}).optional()
-})
-
-
-/**
- * @summary Update a buyer cart item quantity
- */
-export const UpdateBuyerCartItemParams = zod.object({
-  "item": zod.coerce.number().int()
-})
-
-export const UpdateBuyerCartItemBody = zod.record(zod.string(), zod.unknown())
-
-export const updateBuyerCartItemResponseDataItemsItemDiscountPercentageMin = 0;
-export const updateBuyerCartItemResponseDataItemsItemDiscountPercentageMax = 99.99;
-
-export const updateBuyerCartItemResponseDataItemsItemProductUnitOfMeasureMax = 32;
-
-export const updateBuyerCartItemResponseDataItemsItemProductDiscountPercentageMin = 0;
-export const updateBuyerCartItemResponseDataItemsItemProductDiscountPercentageMax = 99.99;
-
-
-
-export const UpdateBuyerCartItemResponse = zod.object({
-  "data": zod.object({
-  "items": zod.array(zod.object({
-  "qty": zod.union([zod.number().int(),zod.number(),zod.string()]).optional(),
-  "currency": zod.string().nullish(),
-  "list_unit_price": zod.number().nullish(),
-  "unit_price": zod.union([zod.number().describe('Current server-calculated discounted FOB unit price.'),zod.string().describe('Current server-calculated discounted FOB unit price.')]).optional().describe('Current server-calculated discounted FOB unit price.'),
-  "discount_percentage": zod.number().min(updateBuyerCartItemResponseDataItemsItemDiscountPercentageMin).max(updateBuyerCartItemResponseDataItemsItemDiscountPercentageMax).optional(),
-  "discount_amount_per_unit": zod.number().optional(),
-  "unit_of_measure": zod.string().optional(),
-  "product": zod.object({
-  "fob": zod.union([zod.number(),zod.string()]).nullish(),
-  "price": zod.union([zod.number(),zod.string()]).nullish(),
-  "currency": zod.string().nullish(),
-  "unit_of_measure": zod.string().max(updateBuyerCartItemResponseDataItemsItemProductUnitOfMeasureMax).optional().describe('Unit used for the advertised FOB rate, such as MT, kg, m2, or piece.'),
-  "discount_percentage": zod.number().min(updateBuyerCartItemResponseDataItemsItemProductDiscountPercentageMin).max(updateBuyerCartItemResponseDataItemsItemProductDiscountPercentageMax).optional().describe('Admin-managed discount applied to the product\'s FOB unit price.'),
-  "discounted_unit_price": zod.number().nullish(),
-  "discount_amount_per_unit": zod.number().optional()
-}).optional()
-})).optional()
-}).optional()
-})
-
-
-/**
- * @summary Remove an item from the buyer cart
- */
-export const RemoveBuyerCartItemParams = zod.object({
-  "item": zod.coerce.number().int()
-})
-
-export const removeBuyerCartItemResponseDataItemsItemDiscountPercentageMin = 0;
-export const removeBuyerCartItemResponseDataItemsItemDiscountPercentageMax = 99.99;
-
-export const removeBuyerCartItemResponseDataItemsItemProductUnitOfMeasureMax = 32;
-
-export const removeBuyerCartItemResponseDataItemsItemProductDiscountPercentageMin = 0;
-export const removeBuyerCartItemResponseDataItemsItemProductDiscountPercentageMax = 99.99;
-
-
-
-export const RemoveBuyerCartItemResponse = zod.object({
-  "data": zod.object({
-  "items": zod.array(zod.object({
-  "qty": zod.union([zod.number().int(),zod.number(),zod.string()]).optional(),
-  "currency": zod.string().nullish(),
-  "list_unit_price": zod.number().nullish(),
-  "unit_price": zod.union([zod.number().describe('Current server-calculated discounted FOB unit price.'),zod.string().describe('Current server-calculated discounted FOB unit price.')]).optional().describe('Current server-calculated discounted FOB unit price.'),
-  "discount_percentage": zod.number().min(removeBuyerCartItemResponseDataItemsItemDiscountPercentageMin).max(removeBuyerCartItemResponseDataItemsItemDiscountPercentageMax).optional(),
-  "discount_amount_per_unit": zod.number().optional(),
-  "unit_of_measure": zod.string().optional(),
-  "product": zod.object({
-  "fob": zod.union([zod.number(),zod.string()]).nullish(),
-  "price": zod.union([zod.number(),zod.string()]).nullish(),
-  "currency": zod.string().nullish(),
-  "unit_of_measure": zod.string().max(removeBuyerCartItemResponseDataItemsItemProductUnitOfMeasureMax).optional().describe('Unit used for the advertised FOB rate, such as MT, kg, m2, or piece.'),
-  "discount_percentage": zod.number().min(removeBuyerCartItemResponseDataItemsItemProductDiscountPercentageMin).max(removeBuyerCartItemResponseDataItemsItemProductDiscountPercentageMax).optional().describe('Admin-managed discount applied to the product\'s FOB unit price.'),
-  "discounted_unit_price": zod.number().nullish(),
-  "discount_amount_per_unit": zod.number().optional()
-}).optional()
-})).optional()
-}).optional()
-})
-
-
-/**
- * @summary Place an FOB order from the buyer cart
- */
-export const CheckoutBuyerCartBody = zod.record(zod.string(), zod.unknown())
-
-export const CheckoutBuyerCartResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Request a quotation for cart products
- */
-export const RequestBuyerCartQuotationBody = zod.record(zod.string(), zod.unknown())
-
-export const RequestBuyerCartQuotationResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary List the signed-in buyer quotation requests
- */
-export const GetBuyerRfqsQueryParams = zod.object({
-  "per_page": zod.coerce.number().int().optional(),
-  "page": zod.coerce.number().int().optional()
-})
-
-export const GetBuyerRfqsResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Create a buyer quotation request
- */
-export const CreateBuyerRfqBody = zod.record(zod.string(), zod.unknown())
-
-export const CreateBuyerRfqResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Get a buyer-owned quotation request
- */
-export const GetBuyerRfqParams = zod.object({
-  "id": zod.coerce.number().int()
-})
-
-export const GetBuyerRfqResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary List the signed-in buyer quotations
- */
-export const GetBuyerQuotationsQueryParams = zod.object({
-  "per_page": zod.coerce.number().int().optional(),
-  "page": zod.coerce.number().int().optional()
-})
-
-export const GetBuyerQuotationsResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Get a buyer quotation
- */
-export const GetBuyerQuotationParams = zod.object({
-  "id": zod.coerce.number().int()
-})
-
-export const GetBuyerQuotationResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Accept a buyer-owned quotation and create its order
- */
-export const AcceptBuyerQuotationParams = zod.object({
-  "id": zod.coerce.number().int()
-})
-
-export const AcceptBuyerQuotationResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Reject a buyer-owned quotation
- */
-export const RejectBuyerQuotationParams = zod.object({
-  "id": zod.coerce.number().int()
-})
-
-export const RejectBuyerQuotationResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary List messages for a buyer-owned quotation
- */
-export const GetBuyerQuotationMessagesParams = zod.object({
-  "id": zod.coerce.number().int()
-})
-
-export const GetBuyerQuotationMessagesResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Send a message about a buyer-owned quotation
- */
-export const SendBuyerQuotationMessageParams = zod.object({
-  "id": zod.coerce.number().int()
-})
-
-export const sendBuyerQuotationMessageBodyBodyMax = 5000;
-
-
-
-export const SendBuyerQuotationMessageBody = zod.object({
-  "body": zod.string().min(1).max(sendBuyerQuotationMessageBodyBodyMax)
-})
-
-export const SendBuyerQuotationMessageResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary List the signed-in buyer orders
- */
-export const GetBuyerOrdersQueryParams = zod.object({
-  "per_page": zod.coerce.number().int().optional(),
-  "page": zod.coerce.number().int().optional(),
-  "status": zod.coerce.string().optional(),
-  "search": zod.coerce.string().optional()
-})
-
-export const GetBuyerOrdersResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Get a buyer order and its shipment details
- */
-export const GetBuyerOrderParams = zod.object({
-  "id": zod.coerce.number().int()
-})
-
-export const GetBuyerOrderResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Download a buyer-owned order PDF
- */
-export const DownloadBuyerOrderPdfParams = zod.object({
-  "id": zod.coerce.number().int()
-})
-
-export const DownloadBuyerOrderPdfResponse = zod.unknown()
-
-
-/**
- * @summary Create quotation requests from a previous buyer order
- */
-export const RepeatBuyerOrderParams = zod.object({
-  "id": zod.coerce.number().int()
-})
-
-export const RepeatBuyerOrderBody = zod.record(zod.string(), zod.unknown())
-
-export const RepeatBuyerOrderResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary List a buyer's shipment records
- */
-export const GetBuyerShipmentsQueryParams = zod.object({
-  "per_page": zod.coerce.number().int().optional(),
-  "page": zod.coerce.number().int().optional(),
-  "status": zod.coerce.string().optional()
-})
-
-export const GetBuyerShipmentsResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Get a buyer-owned shipment and milestones
- */
-export const GetBuyerShipmentParams = zod.object({
-  "id": zod.coerce.number().int()
-})
-
-export const GetBuyerShipmentResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary List trade documents available to the signed-in buyer
- */
-export const GetBuyerDocumentsQueryParams = zod.object({
-  "per_page": zod.coerce.number().int().optional(),
-  "page": zod.coerce.number().int().optional(),
-  "type": zod.coerce.string().optional(),
-  "shipment_id": zod.coerce.number().int().optional(),
-  "order_id": zod.coerce.number().int().optional()
-})
-
-export const GetBuyerDocumentsResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Get a buyer-owned trade document
- */
-export const GetBuyerDocumentParams = zod.object({
-  "id": zod.coerce.number().int()
-})
-
-export const GetBuyerDocumentResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Download a buyer-owned trade document
- */
-export const DownloadBuyerDocumentParams = zod.object({
-  "id": zod.coerce.number().int()
-})
-
-export const DownloadBuyerDocumentResponse = zod.unknown()
-
-
-/**
- * @summary View a buyer-owned trade document
- */
-export const ViewBuyerDocumentParams = zod.object({
-  "id": zod.coerce.number().int()
-})
-
-export const ViewBuyerDocumentResponse = zod.unknown()
-
-
-/**
- * @summary List active OG Exports bank accounts for buyers
- */
-export const GetBuyerBankAccountsResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary List buyer order payment submissions
- */
-export const GetBuyerPaymentHistoryQueryParams = zod.object({
-  "per_page": zod.coerce.number().int().optional(),
-  "page": zod.coerce.number().int().optional()
-})
-
-export const GetBuyerPaymentHistoryResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Submit buyer payment details for admin verification
- */
-export const MarkBuyerOrderPaidParams = zod.object({
-  "order": zod.coerce.number().int()
-})
-
-export const MarkBuyerOrderPaidBody = zod.record(zod.string(), zod.unknown())
-
-export const MarkBuyerOrderPaidResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Get buyer company, contacts and verification details
- */
-export const GetBuyerCompanyResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Update buyer company information
- */
-export const UpdateBuyerCompanyBody = zod.record(zod.string(), zod.unknown())
-
-export const UpdateBuyerCompanyResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Update buyer trade preferences
- */
-export const UpdateBuyerCompanyPreferencesBody = zod.record(zod.string(), zod.unknown())
-
-export const UpdateBuyerCompanyPreferencesResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Register a buyer device for push notifications
- */
-export const registerBuyerPushTokenBodyExpoPushTokenMin = 20;
-export const registerBuyerPushTokenBodyExpoPushTokenMax = 256;
-
-
-export const registerBuyerPushTokenBodyExpoPushTokenRegExp = new RegExp('^Expo(nent)?PushToken\\[[A-Za-z0-9._-]+\\]$');
-
-
-export const RegisterBuyerPushTokenBody = zod.object({
-  "expo_push_token": zod.string().min(registerBuyerPushTokenBodyExpoPushTokenMin).max(registerBuyerPushTokenBodyExpoPushTokenMax).regex(registerBuyerPushTokenBodyExpoPushTokenRegExp),
-  "platform": zod.enum(['ios', 'android'])
-})
-
-export const RegisterBuyerPushTokenResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Disable push notifications for a buyer device
- */
-export const revokeBuyerPushTokenBodyExpoPushTokenMin = 20;
-export const revokeBuyerPushTokenBodyExpoPushTokenMax = 256;
-
-
-export const revokeBuyerPushTokenBodyExpoPushTokenRegExp = new RegExp('^Expo(nent)?PushToken\\[[A-Za-z0-9._-]+\\]$');
-
-
-export const RevokeBuyerPushTokenBody = zod.object({
-  "expo_push_token": zod.string().min(revokeBuyerPushTokenBodyExpoPushTokenMin).max(revokeBuyerPushTokenBodyExpoPushTokenMax).regex(revokeBuyerPushTokenBodyExpoPushTokenRegExp)
-})
-
-export const RevokeBuyerPushTokenResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary List buyer company contacts
- */
-export const GetBuyerCompanyContactsResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Add a buyer company contact
- */
-export const CreateBuyerCompanyContactBody = zod.record(zod.string(), zod.unknown())
-
-export const CreateBuyerCompanyContactResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Update a buyer company contact
- */
-export const UpdateBuyerCompanyContactParams = zod.object({
-  "id": zod.coerce.number().int()
-})
-
-export const UpdateBuyerCompanyContactBody = zod.record(zod.string(), zod.unknown())
-
-export const UpdateBuyerCompanyContactResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Delete a buyer company contact
- */
-export const DeleteBuyerCompanyContactParams = zod.object({
-  "id": zod.coerce.number().int()
-})
-
-export const DeleteBuyerCompanyContactResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Submit an uploaded file for a buyer company verification step
- */
-export const UploadBuyerCompanyKycDocumentBody = zod.record(zod.string(), zod.unknown())
-
-export const UploadBuyerCompanyKycDocumentResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary List notifications for the signed-in account
- */
-export const GetSharedNotificationsResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Get the signed-in account unread notification count
- */
-export const GetSharedUnreadNotificationCountResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Mark all signed-in account notifications as read
- */
-export const MarkAllSharedNotificationsReadResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Mark one signed-in account notification as read
- */
-export const MarkSharedNotificationReadParams = zod.object({
-  "id": zod.coerce.number().int()
-})
-
-export const MarkSharedNotificationReadResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
  * @summary Sign in with an email address and password
  */
 export const InvestorMobileLoginBody = zod.record(zod.string(), zod.unknown())
@@ -647,19 +17,11 @@ export const InvestorMobileLoginResponse = zod.record(zod.string(), zod.unknown(
 
 
 /**
- * @summary Create an account and send email verification
+ * @summary Create an investor account and send email verification
  */
 export const InvestorRegisterBody = zod.record(zod.string(), zod.unknown())
 
 export const InvestorRegisterResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Create a buyer account and send email verification
- */
-export const BuyerRegisterBody = zod.record(zod.string(), zod.unknown())
-
-export const BuyerRegisterResponse = zod.record(zod.string(), zod.unknown())
 
 
 /**
@@ -739,12 +101,8 @@ export const UpdateInvestorMeBody = zod.object({
   "mobile": zod.string().max(updateInvestorMeBodyMobileMax).optional().describe('Optional mobile number with country calling code. This number is not verified by SMS.'),
   "country": zod.string().max(updateInvestorMeBodyCountryMax).optional().describe('Optional country or region.'),
   "preferences": zod.object({
-  "language": zod.enum(['en', 'ur', 'ar', 'ru', 'zh-CN', 'fr', 'es', 'de']).optional(),
-  "appearance": zod.enum(['light', 'dark', 'system']).optional(),
-  "theme": zod.enum(['light', 'dark', 'system']).optional(),
   "currency": zod.enum(['USD', 'PKR', 'EUR', 'GBP']).optional().describe('Selecting a currency converts the actual wallet balance and changes future wallet operations.')
-}).optional(),
-  "meta": zod.record(zod.string(), zod.unknown()).optional()
+}).optional()
 })
 
 export const UpdateInvestorMeResponse = zod.record(zod.string(), zod.unknown())
@@ -890,10 +248,16 @@ export const GetInvestorDashboardResponse = zod.object({
 /**
  * @summary List investment opportunities
  */
+
+export const getInvestorProjectsQueryPerPageMax = 100;
+
+
+
 export const GetInvestorProjectsQueryParams = zod.object({
+  "page": zod.coerce.number().int().min(1).optional(),
   "status": zod.coerce.string().optional(),
   "type": zod.coerce.string().optional(),
-  "per_page": zod.coerce.number().int().optional()
+  "per_page": zod.coerce.number().int().min(1).max(getInvestorProjectsQueryPerPageMax).optional()
 })
 
 export const getInvestorProjectsResponseDataItemContainerContainerNumberMax = 80;
@@ -2071,12 +1435,6 @@ export const GetInvestorExchangeRatesResponse = zod.record(zod.string(), zod.unk
 
 
 /**
- * @summary Get shared display-currency exchange rates
- */
-export const GetExchangeRatesResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
  * @summary List available deposit methods
  */
 export const GetInvestorDepositOptionsResponse = zod.record(zod.string(), zod.unknown())
@@ -2440,6 +1798,16 @@ export const CreateInvestorReportResponse = zod.record(zod.string(), zod.unknown
 /**
  * @summary List investor notifications
  */
+
+export const getInvestorNotificationsQueryPerPageMax = 100;
+
+
+
+export const GetInvestorNotificationsQueryParams = zod.object({
+  "page": zod.coerce.number().int().min(1).optional(),
+  "per_page": zod.coerce.number().int().min(1).max(getInvestorNotificationsQueryPerPageMax).optional()
+})
+
 export const GetInvestorNotificationsResponse = zod.object({
   "data": zod.array(zod.object({
   "id": zod.number().int(),
@@ -2610,38 +1978,6 @@ export const GetInvestorAdminConversationResponse = zod.record(zod.string(), zod
 
 
 /**
- * @summary List buyer support translation languages
- */
-export const GetBuyerSupportTranslationLanguagesResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Set the buyer language for support messages and voice transcripts
- */
-export const UpdateBuyerSupportLanguageParams = zod.object({
-  "conversation": zod.coerce.string()
-})
-
-export const UpdateBuyerSupportLanguageBody = zod.record(zod.string(), zod.unknown())
-
-export const UpdateBuyerSupportLanguageResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
- * @summary Save or revoke buyer voice-translation consent
- */
-export const UpdateBuyerVoiceTranslationConsentParams = zod.object({
-  "conversation": zod.coerce.string()
-})
-
-export const UpdateBuyerVoiceTranslationConsentBody = zod.object({
-  "enabled": zod.boolean()
-})
-
-export const UpdateBuyerVoiceTranslationConsentResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
  * @summary List support conversation messages
  */
 export const GetInvestorConversationMessagesParams = zod.object({
@@ -2664,19 +2000,21 @@ export const SendInvestorConversationMessageResponse = zod.record(zod.string(), 
 
 
 /**
- * @summary Transcribe and translate an opted-in buyer voice note
- */
-export const TranscribeBuyerVoiceMessageParams = zod.object({
-  "conversation": zod.coerce.string(),
-  "messageId": zod.coerce.string()
-})
-
-export const TranscribeBuyerVoiceMessageResponse = zod.record(zod.string(), zod.unknown())
-
-
-/**
  * @summary List support tickets
  */
+
+export const getInvestorSupportTicketsQueryPerPageMax = 100;
+
+export const getInvestorSupportTicketsQuerySearchMax = 100;
+
+
+
+export const GetInvestorSupportTicketsQueryParams = zod.object({
+  "page": zod.coerce.number().int().min(1).optional(),
+  "per_page": zod.coerce.number().int().min(1).max(getInvestorSupportTicketsQueryPerPageMax).optional(),
+  "search": zod.coerce.string().max(getInvestorSupportTicketsQuerySearchMax).optional()
+})
+
 export const GetInvestorSupportTicketsResponse = zod.record(zod.string(), zod.unknown())
 
 

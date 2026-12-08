@@ -6,10 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type DevicePushTokenRegistrationPlatform = typeof DevicePushTokenRegistrationPlatform[keyof typeof DevicePushTokenRegistrationPlatform];
+export type InvestorPushTokenRegistrationPlatform = typeof InvestorPushTokenRegistrationPlatform[keyof typeof InvestorPushTokenRegistrationPlatform];
 
 
-export const DevicePushTokenRegistrationPlatform = {
+export const InvestorPushTokenRegistrationPlatform = {
   ios: 'ios',
   android: 'android',
 } as const;

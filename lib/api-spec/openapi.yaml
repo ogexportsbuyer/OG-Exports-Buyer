@@ -12,702 +12,11 @@ tags:
     description: Mobile authentication
   - name: investor
     description: Investor portfolio, opportunities, wallet, KYC and account
-  - name: catalog
-    description: Public product catalogue and destination information
-  - name: buyer
-    description: Buyer cart, quotations and order management
   - name: communication
     description: Notifications, conversations and support
   - name: admin
     description: OG Exports staff management operations
 paths:
-  /products:
-    get:
-      operationId: getProducts
-      tags: [catalog]
-      summary: List website-approved products
-      parameters:
-        - name: search
-          in: query
-          required: false
-          schema: { type: string }
-        - name: category
-          in: query
-          required: false
-          schema: { type: string }
-        - name: featured
-          in: query
-          required: false
-          schema: { type: boolean }
-        - name: per_page
-          in: query
-          required: false
-          schema: { type: integer }
-        - name: page
-          in: query
-          required: false
-          schema: { type: integer }
-      responses:
-        "200": { description: Approved product page with server-calculated buyer pricing, content: { application/json: { schema: { $ref: "#/components/schemas/BuyerProductPageResponse" } } } }
-  /categories:
-    get:
-      operationId: getProductCategories
-      tags: [catalog]
-      summary: List public product categories
-      responses:
-        "200": { description: Product categories, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /countries:
-    get:
-      operationId: getCountries
-      tags: [catalog]
-      summary: List destination countries
-      responses:
-        "200": { description: Destination countries, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /countries/{country}/ports:
-    get:
-      operationId: getCountryPorts
-      tags: [catalog]
-      summary: List ports for a destination country
-      parameters:
-        - name: country
-          in: path
-          required: true
-          schema: { type: integer }
-      responses:
-        "200": { description: Destination ports, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /incoterms:
-    get:
-      operationId: getIncoterms
-      tags: [catalog]
-      summary: List available delivery terms
-      responses:
-        "200": { description: Delivery terms, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/dashboard:
-    get:
-      operationId: getBuyerDashboard
-      tags: [buyer]
-      summary: Get the signed-in buyer executive dashboard
-      security: [{ BearerAuth: [] }]
-      responses:
-        "200": { description: Buyer dashboard totals and activity, content: { application/json: { schema: { $ref: "#/components/schemas/BuyerDashboardResponse" } } } }
-  /buyer/analytics:
-    get:
-      operationId: getBuyerAnalytics
-      tags: [buyer]
-      summary: Get signed-in buyer order and spending analytics
-      security: [{ BearerAuth: [] }]
-      responses:
-        "200": { description: Buyer analytics, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /payment-methods:
-    get:
-      operationId: getPaymentMethods
-      tags: [catalog]
-      summary: List active payment methods
-      responses:
-        "200": { description: Active payment methods, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/cart:
-    get:
-      operationId: getBuyerCart
-      tags: [buyer]
-      summary: Get the signed-in buyer cart
-      security: [{ BearerAuth: [] }]
-      responses:
-        "200": { description: Buyer cart with server-calculated item prices, content: { application/json: { schema: { $ref: "#/components/schemas/BuyerCartResponse" } } } }
-    post:
-      operationId: addBuyerCartItem
-      tags: [buyer]
-      summary: Add an approved product to the buyer cart
-      security: [{ BearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/JsonObject" }
-      responses:
-        "200": { description: Updated buyer cart, content: { application/json: { schema: { $ref: "#/components/schemas/BuyerCartResponse" } } } }
-        "422": { description: Cart validation error, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/cart/{item}:
-    parameters:
-      - name: item
-        in: path
-        required: true
-        schema: { type: integer }
-    put:
-      operationId: updateBuyerCartItem
-      tags: [buyer]
-      summary: Update a buyer cart item quantity
-      security: [{ BearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/JsonObject" }
-      responses:
-        "200": { description: Updated buyer cart, content: { application/json: { schema: { $ref: "#/components/schemas/BuyerCartResponse" } } } }
-    delete:
-      operationId: removeBuyerCartItem
-      tags: [buyer]
-      summary: Remove an item from the buyer cart
-      security: [{ BearerAuth: [] }]
-      responses:
-        "200": { description: Updated buyer cart, content: { application/json: { schema: { $ref: "#/components/schemas/BuyerCartResponse" } } } }
-  /buyer/cart/checkout:
-    post:
-      operationId: checkoutBuyerCart
-      tags: [buyer]
-      summary: Place an FOB order from the buyer cart
-      security: [{ BearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/JsonObject" }
-      responses:
-        "201": { description: Order placed, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "422": { description: Checkout validation error, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/cart/request-quotation:
-    post:
-      operationId: requestBuyerCartQuotation
-      tags: [buyer]
-      summary: Request a quotation for cart products
-      security: [{ BearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/JsonObject" }
-      responses:
-        "201": { description: Quotation request submitted, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "422": { description: Quotation request validation error, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/rfqs:
-    get:
-      operationId: getBuyerRfqs
-      tags: [buyer]
-      summary: List the signed-in buyer quotation requests
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: per_page
-          in: query
-          required: false
-          schema: { type: integer }
-        - name: page
-          in: query
-          required: false
-          schema: { type: integer }
-      responses:
-        "200": { description: Buyer quotation requests, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-    post:
-      operationId: createBuyerRfq
-      tags: [buyer]
-      summary: Create a buyer quotation request
-      security: [{ BearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/JsonObject" }
-      responses:
-        "201": { description: Buyer quotation request created, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "422": { description: Quotation request validation error, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/rfqs/{id}:
-    get:
-      operationId: getBuyerRfq
-      tags: [buyer]
-      summary: Get a buyer-owned quotation request
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: integer }
-      responses:
-        "200": { description: Buyer RFQ details, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "404": { description: RFQ not found, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/quotations:
-    get:
-      operationId: getBuyerQuotations
-      tags: [buyer]
-      summary: List the signed-in buyer quotations
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: per_page
-          in: query
-          required: false
-          schema: { type: integer }
-        - name: page
-          in: query
-          required: false
-          schema: { type: integer }
-      responses:
-        "200": { description: Buyer quotations, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/quotations/{id}:
-    get:
-      operationId: getBuyerQuotation
-      tags: [buyer]
-      summary: Get a buyer quotation
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: integer }
-      responses:
-        "200": { description: Buyer quotation detail, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "404": { description: Quotation not found, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/quotations/{id}/accept:
-    post:
-      operationId: acceptBuyerQuotation
-      tags: [buyer]
-      summary: Accept a buyer-owned quotation and create its order
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: integer }
-      responses:
-        "200": { description: Accepted quotation and created order, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "422": { description: Quotation cannot be accepted, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/quotations/{id}/reject:
-    post:
-      operationId: rejectBuyerQuotation
-      tags: [buyer]
-      summary: Reject a buyer-owned quotation
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: integer }
-      responses:
-        "200": { description: Rejected quotation, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "422": { description: Quotation cannot be rejected, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/quotations/{id}/messages:
-    parameters:
-      - name: id
-        in: path
-        required: true
-        schema: { type: integer }
-    get:
-      operationId: getBuyerQuotationMessages
-      tags: [buyer]
-      summary: List messages for a buyer-owned quotation
-      security: [{ BearerAuth: [] }]
-      responses:
-        "200": { description: Quotation messages, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "404": { description: Quotation not found, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "503": { description: Trade desk messaging is unavailable, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-    post:
-      operationId: sendBuyerQuotationMessage
-      tags: [buyer]
-      summary: Send a message about a buyer-owned quotation
-      security: [{ BearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/BuyerQuotationMessageInput" }
-      responses:
-        "201": { description: Quotation message created, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "404": { description: Quotation not found, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "422": { description: Message validation error, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "503": { description: Trade desk messaging is unavailable, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/orders:
-    get:
-      operationId: getBuyerOrders
-      tags: [buyer]
-      summary: List the signed-in buyer orders
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: per_page
-          in: query
-          required: false
-          schema: { type: integer }
-        - name: page
-          in: query
-          required: false
-          schema: { type: integer }
-        - name: status
-          in: query
-          required: false
-          schema: { type: string }
-        - name: search
-          in: query
-          required: false
-          schema: { type: string }
-      responses:
-        "200": { description: Buyer orders, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/orders/{id}:
-    get:
-      operationId: getBuyerOrder
-      tags: [buyer]
-      summary: Get a buyer order and its shipment details
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: integer }
-      responses:
-        "200": { description: Buyer order detail, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "404": { description: Order not found, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/orders/{id}/pdf:
-    get:
-      operationId: downloadBuyerOrderPdf
-      tags: [buyer]
-      summary: Download a buyer-owned order PDF
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: integer }
-      responses:
-        "200":
-          description: Order PDF
-          content:
-            application/pdf:
-              schema: { type: string, format: binary }
-        "404": { description: Order not found, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/orders/{id}/repeat:
-    post:
-      operationId: repeatBuyerOrder
-      tags: [buyer]
-      summary: Create quotation requests from a previous buyer order
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: integer }
-      requestBody:
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/JsonObject" }
-      responses:
-        "201": { description: RFQ created from the previous order, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "422": { description: Order cannot be repeated, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/shipments:
-    get:
-      operationId: getBuyerShipments
-      tags: [buyer]
-      summary: List a buyer's shipment records
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: per_page
-          in: query
-          required: false
-          schema: { type: integer }
-        - name: page
-          in: query
-          required: false
-          schema: { type: integer }
-        - name: status
-          in: query
-          required: false
-          schema: { type: string }
-      responses:
-        "200": { description: Buyer shipments, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/shipments/{id}:
-    get:
-      operationId: getBuyerShipment
-      tags: [buyer]
-      summary: Get a buyer-owned shipment and milestones
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: integer }
-      responses:
-        "200": { description: Buyer shipment details, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "404": { description: Shipment not found, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/documents:
-    get:
-      operationId: getBuyerDocuments
-      tags: [buyer]
-      summary: List trade documents available to the signed-in buyer
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: per_page
-          in: query
-          required: false
-          schema: { type: integer }
-        - name: page
-          in: query
-          required: false
-          schema: { type: integer }
-        - name: type
-          in: query
-          required: false
-          schema: { type: string }
-        - name: shipment_id
-          in: query
-          required: false
-          schema: { type: integer }
-        - name: order_id
-          in: query
-          required: false
-          schema: { type: integer }
-      responses:
-        "200": { description: Buyer trade documents, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/documents/{id}:
-    get:
-      operationId: getBuyerDocument
-      tags: [buyer]
-      summary: Get a buyer-owned trade document
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: integer }
-      responses:
-        "200": { description: Buyer trade document details, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "404": { description: Document not found, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/documents/{id}/download:
-    get:
-      operationId: downloadBuyerDocument
-      tags: [buyer]
-      summary: Download a buyer-owned trade document
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: integer }
-      responses:
-        "200":
-          description: Trade document file
-          content:
-            application/octet-stream:
-              schema: { type: string, format: binary }
-        "404": { description: Document not found, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/documents/{id}/view:
-    get:
-      operationId: viewBuyerDocument
-      tags: [buyer]
-      summary: View a buyer-owned trade document
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: integer }
-      responses:
-        "200":
-          description: Trade document file
-          content:
-            application/octet-stream:
-              schema: { type: string, format: binary }
-        "404": { description: Document not found, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/payments/bank-accounts:
-    get:
-      operationId: getBuyerBankAccounts
-      tags: [buyer]
-      summary: List active OG Exports bank accounts for buyers
-      security: [{ BearerAuth: [] }]
-      responses:
-        "200": { description: Buyer payment bank accounts, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/payments/history:
-    get:
-      operationId: getBuyerPaymentHistory
-      tags: [buyer]
-      summary: List buyer order payment submissions
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: per_page
-          in: query
-          required: false
-          schema: { type: integer }
-        - name: page
-          in: query
-          required: false
-          schema: { type: integer }
-      responses:
-        "200": { description: Buyer payment history, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/payments/orders/{order}/mark-paid:
-    post:
-      operationId: markBuyerOrderPaid
-      tags: [buyer]
-      summary: Submit buyer payment details for admin verification
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: order
-          in: path
-          required: true
-          schema: { type: integer }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/JsonObject" }
-      responses:
-        "200": { description: Payment submitted for verification, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "422": { description: Payment submission validation error, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/company:
-    get:
-      operationId: getBuyerCompany
-      tags: [buyer]
-      summary: Get buyer company, contacts and verification details
-      security: [{ BearerAuth: [] }]
-      responses:
-        "200": { description: Buyer company profile, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-    put:
-      operationId: updateBuyerCompany
-      tags: [buyer]
-      summary: Update buyer company information
-      security: [{ BearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/JsonObject" }
-      responses:
-        "200": { description: Updated buyer company, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "422": { description: Company validation error, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/company/preferences:
-    put:
-      operationId: updateBuyerCompanyPreferences
-      tags: [buyer]
-      summary: Update buyer trade preferences
-      security: [{ BearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/JsonObject" }
-      responses:
-        "200": { description: Updated buyer trade preferences, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "422": { description: Preferences validation error, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/push-tokens/register:
-    post:
-      operationId: registerBuyerPushToken
-      tags: [buyer]
-      summary: Register a buyer device for push notifications
-      security: [{ BearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/DevicePushTokenRegistration" }
-      responses:
-        "200": { description: Buyer device registered, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "401": { description: Authentication required, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "422": { description: Invalid push token, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/push-tokens/revoke:
-    post:
-      operationId: revokeBuyerPushToken
-      tags: [buyer]
-      summary: Disable push notifications for a buyer device
-      security: [{ BearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/DevicePushTokenRevocation" }
-      responses:
-        "200": { description: Buyer device push token revoked, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "401": { description: Authentication required, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/company/contacts:
-    get:
-      operationId: getBuyerCompanyContacts
-      tags: [buyer]
-      summary: List buyer company contacts
-      security: [{ BearerAuth: [] }]
-      responses:
-        "200": { description: Buyer contacts, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-    post:
-      operationId: createBuyerCompanyContact
-      tags: [buyer]
-      summary: Add a buyer company contact
-      security: [{ BearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/JsonObject" }
-      responses:
-        "201": { description: Buyer contact created, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "422": { description: Contact validation error, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/company/contacts/{id}:
-    parameters:
-      - name: id
-        in: path
-        required: true
-        schema: { type: integer }
-    put:
-      operationId: updateBuyerCompanyContact
-      tags: [buyer]
-      summary: Update a buyer company contact
-      security: [{ BearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/JsonObject" }
-      responses:
-        "200": { description: Buyer contact updated, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "404": { description: Contact not found, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-    delete:
-      operationId: deleteBuyerCompanyContact
-      tags: [buyer]
-      summary: Delete a buyer company contact
-      security: [{ BearerAuth: [] }]
-      responses:
-        "200": { description: Buyer contact deleted, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "404": { description: Contact not found, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /buyer/company/kyc/upload:
-    post:
-      operationId: uploadBuyerCompanyKycDocument
-      tags: [buyer]
-      summary: Submit an uploaded file for a buyer company verification step
-      security: [{ BearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/JsonObject" }
-      responses:
-        "200": { description: Buyer company verification document submitted, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "422": { description: Verification document validation error, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /notifications:
-    get:
-      operationId: getSharedNotifications
-      tags: [auth]
-      summary: List notifications for the signed-in account
-      security: [{ BearerAuth: [] }]
-      responses:
-        "200": { description: Signed-in account notifications, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /notifications/unread-count:
-    get:
-      operationId: getSharedUnreadNotificationCount
-      tags: [auth]
-      summary: Get the signed-in account unread notification count
-      security: [{ BearerAuth: [] }]
-      responses:
-        "200": { description: Unread notification count, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /notifications/read-all:
-    post:
-      operationId: markAllSharedNotificationsRead
-      tags: [auth]
-      summary: Mark all signed-in account notifications as read
-      security: [{ BearerAuth: [] }]
-      responses:
-        "200": { description: Notifications marked read, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /notifications/{id}/read:
-    post:
-      operationId: markSharedNotificationRead
-      tags: [auth]
-      summary: Mark one signed-in account notification as read
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: integer }
-      responses:
-        "200": { description: Notification marked read, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
   /auth/mobile/login:
     post:
       operationId: investorMobileLogin
@@ -725,29 +34,15 @@ paths:
     post:
       operationId: investorRegister
       tags: [auth]
-      summary: Create an account and send email verification
+      summary: Create an investor account and send email verification
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: "#/components/schemas/JsonObject" }
       responses:
-        "201": { description: Created account; email verification is required before sign-in, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
+        "201": { description: Created investor account; email verification is required before sign-in, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
         "503": { description: Account created but verification email could not be delivered, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "422": { description: Validation error, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /auth/buyer/register:
-    post:
-      operationId: buyerRegister
-      tags: [auth]
-      summary: Create a buyer account and send email verification
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/JsonObject" }
-      responses:
-        "201": { description: Created buyer account; email verification is required before sign-in, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "503": { description: Buyer account created but verification email could not be delivered, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
         "422": { description: Validation error, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
   /auth/mobile/verify-email:
     post:
@@ -1000,9 +295,10 @@ paths:
       summary: List investment opportunities
       security: [{ BearerAuth: [] }]
       parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
         - { name: status, in: query, schema: { type: string } }
         - { name: type, in: query, schema: { type: string } }
-        - { name: per_page, in: query, schema: { type: integer } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
       responses:
         "200": { description: Opportunity list, content: { application/json: { schema: { $ref: "#/components/schemas/InvestorProjectListResponse" } } } }
   /investor/auto-invest:
@@ -1217,14 +513,6 @@ paths:
       operationId: getInvestorExchangeRates
       tags: [investor]
       summary: Get supported currency exchange rates
-      security: [{ BearerAuth: [] }]
-      responses:
-        "200": { description: Rates, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /exchange-rates:
-    get:
-      operationId: getExchangeRates
-      tags: [communication]
-      summary: Get shared display-currency exchange rates
       security: [{ BearerAuth: [] }]
       responses:
         "200": { description: Rates, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
@@ -1466,6 +754,9 @@ paths:
       tags: [communication]
       summary: List investor notifications
       security: [{ BearerAuth: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
       responses:
         "200": { description: Notifications with server-classified categories, content: { application/json: { schema: { $ref: "#/components/schemas/InvestorNotificationsResponse" } } } }
   /investor/push-tokens/register:
@@ -1478,7 +769,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/DevicePushTokenRegistration" }
+            schema: { $ref: "#/components/schemas/InvestorPushTokenRegistration" }
       responses:
         "200": { description: Push token registered, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
         "401": { description: Authentication required, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
@@ -1493,7 +784,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/DevicePushTokenRevocation" }
+            schema: { $ref: "#/components/schemas/InvestorPushTokenRevocation" }
       responses:
         "200": { description: Push token revoked, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
         "401": { description: Authentication required, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
@@ -1585,44 +876,6 @@ paths:
       security: [{ BearerAuth: [] }]
       responses:
         "200": { description: Conversation, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /messages/translation-languages:
-    get:
-      operationId: getBuyerSupportTranslationLanguages
-      tags: [communication]
-      summary: List buyer support translation languages
-      security: [{ BearerAuth: [] }]
-      responses:
-        "200": { description: Supported translation languages, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /conversations/{conversation}/preferences:
-    patch:
-      operationId: updateBuyerSupportLanguage
-      tags: [communication]
-      summary: Set the buyer language for support messages and voice transcripts
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - { name: conversation, in: path, required: true, schema: { type: string } }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/JsonObject" }
-      responses:
-        "200": { description: Saved buyer support language, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /conversations/{conversation}/voice-translation-consent:
-    patch:
-      operationId: updateBuyerVoiceTranslationConsent
-      tags: [communication]
-      summary: Save or revoke buyer voice-translation consent
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - { name: conversation, in: path, required: true, schema: { type: string } }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/BuyerVoiceTranslationConsentInput" }
-      responses:
-        "200": { description: Updated voice-translation consent, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
   /conversations/{conversation}/messages:
     get:
       operationId: getInvestorConversationMessages
@@ -1647,24 +900,16 @@ paths:
             schema: { $ref: "#/components/schemas/JsonObject" }
       responses:
         "201": { description: Message created, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-  /conversations/{conversation}/messages/{messageId}/transcription:
-    post:
-      operationId: transcribeBuyerVoiceMessage
-      tags: [communication]
-      summary: Transcribe and translate an opted-in buyer voice note
-      security: [{ BearerAuth: [] }]
-      parameters:
-        - { name: conversation, in: path, required: true, schema: { type: string } }
-        - { name: messageId, in: path, required: true, schema: { type: string } }
-      responses:
-        "200": { description: Transcribed voice message, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
-        "403": { description: Voice-translation consent is required, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
   /support/tickets:
     get:
       operationId: getInvestorSupportTickets
       tags: [communication]
       summary: List support tickets
       security: [{ BearerAuth: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: search, in: query, schema: { type: string, maxLength: 100 } }
       responses:
         "200": { description: Tickets, content: { application/json: { schema: { $ref: "#/components/schemas/JsonObject" } } } }
     post:
@@ -2853,7 +2098,7 @@ components:
         total: { type: integer }
         links: { type: array, items: { type: object, additionalProperties: true } }
         meta: { type: object, additionalProperties: true }
-    DevicePushTokenRegistration:
+    InvestorPushTokenRegistration:
       type: object
       required: [expo_push_token, platform]
       properties:
@@ -2865,7 +2110,7 @@ components:
         platform:
           type: string
           enum: [ios, android]
-    DevicePushTokenRevocation:
+    InvestorPushTokenRevocation:
       type: object
       required: [expo_push_token]
       properties:
@@ -2915,22 +2160,10 @@ components:
           type: object
           additionalProperties: true
           properties:
-            language:
-              type: string
-              enum: [en, ur, ar, ru, zh-CN, fr, es, de]
-            appearance:
-              type: string
-              enum: [light, dark, system]
-            theme:
-              type: string
-              enum: [light, dark, system]
             currency:
               type: string
               enum: [USD, PKR, EUR, GBP]
               description: Selecting a currency converts the actual wallet balance and changes future wallet operations.
-        meta:
-          type: object
-          additionalProperties: true
     InvestorWithdrawalInput:
       type: object
       additionalProperties: true
@@ -3006,89 +2239,6 @@ components:
       type: object
       properties:
         notes: { type: ["string", "null"], maxLength: 2000 }
-    BuyerQuotationMessageInput:
-      type: object
-      additionalProperties: false
-      required: [body]
-      properties:
-        body: { type: string, minLength: 1, maxLength: 5000 }
-    BuyerVoiceTranslationConsentInput:
-      type: object
-      additionalProperties: false
-      required: [enabled]
-      properties:
-        enabled: { type: boolean }
-    BuyerProduct:
-      type: object
-      additionalProperties: true
-      properties:
-        fob: { type: ["number", "string", "null"] }
-        price: { type: ["number", "string", "null"] }
-        currency: { type: [string, "null"] }
-        unit_of_measure:
-          type: string
-          maxLength: 32
-          description: Unit used for the advertised FOB rate, such as MT, kg, m2, or piece.
-        discount_percentage:
-          type: number
-          minimum: 0
-          maximum: 99.99
-          description: Admin-managed discount applied to the product's FOB unit price.
-        discounted_unit_price: { type: ["number", "null"] }
-        discount_amount_per_unit: { type: number }
-    BuyerProductPageResponse:
-      type: object
-      additionalProperties: true
-      properties:
-        data:
-          type: array
-          items: { $ref: "#/components/schemas/BuyerProduct" }
-    BuyerCartItemPricing:
-      type: object
-      additionalProperties: true
-      properties:
-        qty: { type: ["integer", "number", "string"] }
-        currency: { type: [string, "null"] }
-        list_unit_price: { type: ["number", "null"] }
-        unit_price:
-          type: ["number", "string"]
-          description: Current server-calculated discounted FOB unit price.
-        discount_percentage: { type: number, minimum: 0, maximum: 99.99 }
-        discount_amount_per_unit: { type: number }
-        unit_of_measure: { type: string }
-        product: { $ref: "#/components/schemas/BuyerProduct" }
-    BuyerCartResponse:
-      type: object
-      additionalProperties: true
-      properties:
-        data:
-          type: object
-          additionalProperties: true
-          properties:
-            items:
-              type: array
-              items: { $ref: "#/components/schemas/BuyerCartItemPricing" }
-    BuyerTradeValueSummary:
-      type: object
-      additionalProperties: false
-      required: [currency, total_purchase_value_usd, completed_trade_value_usd, processing_trade_value_usd, discount_savings_usd]
-      properties:
-        currency: { type: string, enum: [USD] }
-        total_purchase_value_usd: { type: number }
-        completed_trade_value_usd: { type: number }
-        processing_trade_value_usd: { type: number }
-        discount_savings_usd:
-          type: ["number", "null"]
-          description: Savings only from order items with a saved order-time discount snapshot.
-    BuyerDashboardResponse:
-      type: object
-      additionalProperties: true
-      properties:
-        data:
-          type: object
-          additionalProperties: true
-          properties:
-            trade_value_summary: { $ref: "#/components/schemas/BuyerTradeValueSummary" }
     JsonObject:
       type: object
       additionalProperties: true

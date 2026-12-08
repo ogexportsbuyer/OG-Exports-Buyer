@@ -57,8 +57,10 @@ function RootLayoutNav() {
   const colors = useColors();
   const t = (value: string) => translateUi(value, preferences.language);
   const segments = useSegments();
+  const pathname = usePathname();
+  const isBuyerProductDetails = pathname.startsWith('/buyer-product/');
   const isDarkStatusBar = resolvedAppearance === 'dark';
-  const statusBar = Platform.OS === 'android'
+  const statusBar = Platform.OS === 'android' && !isBuyerProductDetails
     ? <NativeStatusBar barStyle={isDarkStatusBar ? 'light-content' : 'dark-content'} />
     : <ExpoStatusBar style={isDarkStatusBar ? 'light' : 'dark'} />;
   const navigationBar = Platform.OS === 'android'
@@ -77,7 +79,6 @@ function RootLayoutNav() {
       <Feather name={isRTL ? 'arrow-right' : 'arrow-left'} size={21} color={colors.primary} />
     </Pressable>
   );
-  const pathname = usePathname();
   const routeParams = useGlobalSearchParams();
   const returnTo = serializeRouteState(pathname, routeParams);
   const firstSegment = String(segments[0] ?? '');
@@ -193,7 +194,7 @@ function RootLayoutNav() {
   if (token && !appUnlocked) {
     return <>
       {systemBars}
-      <Stack screenOptions={{ headerShown: false, animation: reduceMotion ? 'fade' : 'slide_from_right', animationDuration: MOTION.page, contentStyle: { backgroundColor: colors.background, direction: isRTL ? 'rtl' : 'ltr' } }}>
+      <Stack screenOptions={{ headerShown: false, animation: reduceMotion ? 'fade' : isRTL ? 'slide_from_left' : 'slide_from_right', animationDuration: MOTION.page, contentStyle: { backgroundColor: colors.background, direction: isRTL ? 'rtl' : 'ltr' } }}>
         <Stack.Screen name="lock" />
         <Stack.Screen name="(auth)" options={{ presentation: 'modal', headerShown: false }} />
       </Stack>
@@ -204,7 +205,7 @@ function RootLayoutNav() {
     <>
       {systemBars}
       <Stack screenOptions={{
-        animation: reduceMotion ? 'fade' : 'slide_from_right',
+        animation: reduceMotion ? 'fade' : isRTL ? 'slide_from_left' : 'slide_from_right',
         animationDuration: MOTION.page,
         gestureEnabled: true,
         headerBackTitle: t('Back'),
@@ -231,7 +232,8 @@ function RootLayoutNav() {
           sheetExpandsWhenScrolledToEdge: true,
         }} />
         <Stack.Screen name="(buyer-tabs)" options={{ headerShown: false, animation: 'none' }} />
-        <Stack.Screen name="buyer-product/[id]" options={{ title: t('Product details') }} />
+        <Stack.Screen name="buyer-live-chat" options={{ headerShown: false, animation: 'slide_from_right' }} />
+        <Stack.Screen name="buyer-product/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="buyer-cart" options={{ headerShown: false }} />
         <Stack.Screen name="buyer-checkout" options={{ title: t('Checkout') }} />
         <Stack.Screen name="buyer-orders" options={{ headerShown: false }} />
