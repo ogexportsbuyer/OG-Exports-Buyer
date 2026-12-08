@@ -311,10 +311,6 @@ export default function InvestorHome() {
     return 'arrow-down-left';
   };
   const heroTopPadding = Platform.OS === 'web' ? 79 : insets.top + (Platform.OS === 'ios' ? 10 : 16);
-  const dockShadow = Platform.OS === 'web'
-    ? { boxShadow: `0 8px 20px ${colors.shadow}` }
-    : { shadowColor: colors.shadowColor, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.12, shadowRadius: 12, elevation: 7 };
-
   return <GlassEffectsProvider reflections={false}><View style={{ flex: 1, backgroundColor: colors.background }}
     onTouchStart={tabBarBehavior.onTouchStart} onTouchEnd={tabBarBehavior.onTouchEnd} onTouchCancel={tabBarBehavior.onTouchCancel}>
   <ScrollView
@@ -429,7 +425,7 @@ export default function InvestorHome() {
     <View testID="home-quick-actions-layer" style={{ marginTop: -quickActionsOverlap, paddingHorizontal: 20, backgroundColor: 'transparent' }}>
     <MotionReveal pointerEvents="box-none" delay={MOTION.revealStagger}>
     <View testID="home-quick-actions"
-      style={[{ flexDirection: 'row', alignItems: 'center', gap: 2, borderRadius: 23, borderWidth: 1, borderColor: colors.glassBorder, backgroundColor: colors.glassFill, overflow: 'hidden', paddingVertical: 9, paddingHorizontal: 8, zIndex: 2 }, dockShadow]}>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 2, borderRadius: 23, borderWidth: 1, borderColor: colors.glassBorder, backgroundColor: colors.glassFill, overflow: 'hidden', paddingVertical: 9, paddingHorizontal: 8, zIndex: 2 }}>
       <GlassLayers />
       {quickActions.map((action, index) => {
         const isPrimary = action.title === 'Deposit Funds';

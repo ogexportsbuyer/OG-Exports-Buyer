@@ -700,11 +700,6 @@ export default function BuyerHomeHeader({
                 width: heroCardWidth,
                 marginRight: -heroCardOverlap,
                 zIndex: isActive ? 4 : 1,
-                elevation: isActive ? 14 : 1,
-                shadowColor: colors.shadowColor,
-                shadowOpacity: isActive ? 0.28 : 0.035,
-                shadowRadius: isActive ? 22 : 7,
-                shadowOffset: { width: 0, height: isActive ? 11 : 3 },
                 overflow: 'visible',
               }}
             >

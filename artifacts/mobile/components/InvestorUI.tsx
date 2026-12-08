@@ -196,10 +196,7 @@ export function Card({ children, style, testID }: { children: React.ReactNode; s
   // Semantic background overrides (status, warnings) keep their colour; glass only replaces the default surface.
   const ordinarySurfaces = [colors.card, colors.background, colors.secondary, colors.muted, colors.input, colors.glassFill];
   const semanticBackground = flat.backgroundColor && !ordinarySurfaces.includes(flat.backgroundColor) ? flat.backgroundColor : undefined;
-  const cardShadow = Platform.OS === 'web'
-    ? { boxShadow: `0 10px 28px ${colors.glassShadow}` }
-    : { shadowColor: colors.shadowColor, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.07, shadowRadius: 16, elevation: 2 };
-  return <View testID={testID} style={[s.card, { backgroundColor: semanticBackground ?? colors.glassFill, borderColor: colors.glassBorder, borderRadius: 18, overflow: 'hidden' }, cardShadow, style, semanticBackground ? null : { backgroundColor: colors.glassFill }]}>
+  return <View testID={testID} style={[s.card, { backgroundColor: semanticBackground ?? colors.glassFill, borderColor: colors.glassBorder, borderRadius: 18, overflow: 'hidden' }, style, semanticBackground ? null : { backgroundColor: colors.glassFill }]}>
     {semanticBackground ? null : <GlassLayers />}
     {children}
   </View>;

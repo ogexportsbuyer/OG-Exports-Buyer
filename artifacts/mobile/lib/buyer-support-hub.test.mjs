@@ -9,6 +9,9 @@ const supportOptions = read('../components/BuyerSupportOptions.tsx');
 const liveChat = read('../app/buyer-live-chat.tsx');
 const buyerTabs = read('../app/(buyer-tabs)/_layout.tsx');
 const rootLayout = read('../app/_layout.tsx');
+const sharedUi = read('../components/InvestorUI.tsx');
+const buyerHomeHeader = read('../components/BuyerHomeHeader.tsx');
+const investorHome = read('../app/(tabs)/index.tsx');
 
 test('Buyer Messages opens a three-option support hub before live chat', () => {
   assert.match(buyerMessages, /initialMode="options"/);
@@ -31,4 +34,22 @@ test('support hub keeps the buyer tab bar visible while its content scrolls', ()
   assert.match(buyerTabs, /keepNavigationVisible/);
   assert.match(buyerTabs, /pathname\.split\('\//);
   assert.match(buyerTabs, /TabBarBehaviorProvider alwaysVisible=\{keepNavigationVisible\}/);
+});
+
+test('app card surfaces have no drop shadows', () => {
+  const sharedCard = sharedUi.slice(sharedUi.indexOf('export function Card'), sharedUi.indexOf('export function Action'));
+  const carouselCard = buyerHomeHeader.slice(
+    buyerHomeHeader.indexOf('<BrandSlideMotion'),
+    buyerHomeHeader.indexOf('<Pressable', buyerHomeHeader.indexOf('<BrandSlideMotion')),
+  );
+  const quickActionsCard = investorHome.slice(
+    investorHome.indexOf('testID="home-quick-actions"'),
+    investorHome.indexOf('testID="home-quick-actions"') + 450,
+  );
+  const dropShadow = /boxShadow|shadowColor|shadowOffset|shadowOpacity|shadowRadius|elevation/;
+
+  assert.doesNotMatch(sharedCard, dropShadow);
+  assert.doesNotMatch(supportOptions, dropShadow);
+  assert.doesNotMatch(carouselCard, dropShadow);
+  assert.doesNotMatch(quickActionsCard, /dockShadow|boxShadow|shadowColor|shadowOffset|shadowOpacity|shadowRadius|elevation/);
 });

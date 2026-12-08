@@ -19,7 +19,7 @@ export function BuyerSupportOptions({ onSelect }: { onSelect: (mode: BuyerSuppor
   const colors = useColors();
 
   return <>
-    <View style={{ overflow: 'hidden', borderRadius: 26, marginBottom: 19, shadowColor: colors.shadowColor, shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 9 }, elevation: 5 }}>
+    <View style={{ overflow: 'hidden', borderRadius: 26, marginBottom: 19 }}>
       <LinearGradient
         colors={[colors.balanceCardStart, colors.balanceCardEnd]}
         start={{ x: 0, y: 0 }}
@@ -73,11 +73,6 @@ export function BuyerSupportOptions({ onSelect }: { onSelect: (mode: BuyerSuppor
               overflow: 'hidden',
               opacity: pressed ? 0.88 : 1,
               transform: [{ scale: pressed ? 0.985 : 1 }],
-              shadowColor: colors.shadowColor,
-              shadowOpacity: 0.08,
-              shadowRadius: 12,
-              shadowOffset: { width: 0, height: 5 },
-              elevation: 2,
             })}
           >
             <GlassLayers tone={option.value === 'tickets' ? 'gold' : 'teal'} />
