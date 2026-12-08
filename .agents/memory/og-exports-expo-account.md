@@ -17,29 +17,35 @@ An AAB's embedded Expo configuration identifies the configuration bundled in tha
 
 **How to apply:** Match the exact artifact to its build-details link before making claims about historical build origin; report bundled metadata and verified build-service metadata separately.
 
-The user confirmed `ogexp/ogexports` as the GitHub repository for OG Exports.
+The user confirmed `ogexp/ogexports` as the GitHub repository for the Investor app.
 
 **Why:** The user selected the repository shown in the Expo connection screen after earlier context identified a different repository.
 
-**How to apply:** Before an OG Exports build or account link, use only its own Expo project and `ogexp/ogexports` repository; never reuse OG Landmark identifiers, credentials, or repository.
+**How to apply:** For Investor builds, use its own Expo project and `ogexp/ogexports` repository; never reuse OG Landmark identifiers, credentials, or repository.
 
-Verify repository access with a real read before uploading. A Replit GitHub source-control connection may report as active while `git ls-remote` still fails and the GitHub App connection returns 404 for `ogexp/ogexp`.
+Verify Investor repository access with a real read before uploading. A Replit GitHub source-control connection may report as active while `git ls-remote` still fails and the GitHub App connection returns 404 for `ogexp/ogexp`.
 
 **Why:** Connecting GitHub in the workspace did not make the OG Exports repository visible to the existing GitHub App or authenticate HTTPS Git in that session.
 
 **How to apply:** If either read fails, stop before writing to any repository and have the user grant/reconnect access for the account that owns `ogexp/ogexports`.
 
-Before pushing, verify the live `origin` URL. Replit's Git settings can leave the workspace pointing at `ogexp/Investor-Suite-Builder`, which is not the selected OG Exports repository. Even after GitHub repo access is granted, a direct HTTPS push may still fail with an invalid-credential error while the Git pane reports GitHub as active.
+Before pushing Investor app changes, verify the live `origin` URL. Replit's Git settings can leave the workspace pointing at `ogexp/Investor-Suite-Builder`, which is not the selected Investor repository. Even after GitHub repo access is granted, a direct HTTPS push may still fail with an invalid-credential error while the Git pane reports GitHub as active.
 
 **Why:** The workspace remote initially targeted the wrong repository, and the shell push was rejected despite read access and the GitHub app showing active.
 
 **How to apply:** Never push until `origin` exactly matches `ogexp/ogexports`; use the Replit Git pane's authenticated flow or resolve its GitHub credential connection if direct push is rejected.
 
-The user selected `@ogpagsjs/og-exports-50` as the intended OG Exports build project; it is distinct from the local `@ogexp55/og55` configuration.
+The user selected `@ogpagsjs/og-exports-50` as the intended Investor build project; it is distinct from the local `@ogexp55/og55` configuration.
 
 **Why:** The user requested SDK 57 builds on OG Exports 50 after the app had been configured for a different Expo project.
 
-**How to apply:** Use the confirmed OG Exports 50 project for future builds, and verify its original Android upload signing identity before creating a store AAB.
+**How to apply:** Use the confirmed OG Exports 50 project for Investor builds, and verify its original Android upload signing identity before creating a store AAB.
+
+The Buyer app is a separate release target. The user confirmed `ogexportsbuyer/OG-Exports-Buyer` as its GitHub repository; the Buyer app uses package `com.ogexports.buyer` and its own Expo project. Investor repository and signing history do not establish Buyer configuration.
+
+**Why:** The user corrected the repository for Buyer releases and confirmed the apps should remain separate.
+
+**How to apply:** Match package and Expo project before choosing a repository or signing configuration. For Buyer builds, use `ogexportsbuyer/OG-Exports-Buyer` and verify against Buyer-specific prior builds; do not block Buyer releases based on Investor-only signing evidence.
 
 OG Landmark and OG Exports share the same Apple Developer Team ID, so a valid Apple Distribution certificate can be reused across both apps when its private key is available.
 
