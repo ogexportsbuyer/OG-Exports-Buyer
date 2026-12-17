@@ -11,7 +11,7 @@
     "ios": {
       "bundleIdentifier": "com.ogexports.buyer",
       "version": "6.6.15",
-      "buildNumber": "12",
+      "buildNumber": "13",
       "supportsTablet": false,
       "icon": "./assets/images/og-buyer-launcher-icon.png"
     },
