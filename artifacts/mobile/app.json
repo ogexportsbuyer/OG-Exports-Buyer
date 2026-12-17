@@ -18,7 +18,7 @@
     "android": {
       "package": "com.ogexports.buyer",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 14,
+      "versionCode": 15,
       "icon": "./assets/images/og-buyer-launcher-icon.png",
       "predictiveBackGestureEnabled": false,
       "adaptiveIcon": {
@@ -60,7 +60,9 @@
         {
           "photosPermission": "OG Exports accesses your photos so you can save transaction receipts to your gallery.",
           "savePhotosPermission": "OG Exports saves receipt images to your gallery when you choose Save to Gallery.",
-          "granularPermissions": ["photo"]
+          "granularPermissions": [
+            "photo"
+          ]
         }
       ],
       [
