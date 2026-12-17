@@ -15,10 +15,9 @@ import { GlassLayers } from '@/components/GlassSurface';
 import { GlassPopupSurface } from '@/components/GlassPopupSurface';
 import { hasBuyerAccount } from '@/lib/account-role';
 import { BuyerSupportChatExperience } from '@/components/BuyerSupportChatExperience';
-import { BuyerSupportOptions, buyerSupportModes, type BuyerSupportMode } from '@/components/BuyerSupportOptions';
 import { formatAppDate } from '@/lib/strings';
 
-type SupportMode = 'options' | BuyerSupportMode;
+type SupportMode = 'help' | 'chat' | 'tickets';
 
 const helpTopics = [
   {
@@ -177,14 +176,10 @@ export default function Messages() {
 
 export function SupportMessages({
   buyerMode = false,
-  initialMode,
   onBack,
-  onOpenChat,
 }: {
   buyerMode?: boolean;
-  initialMode?: SupportMode;
   onBack?: () => void;
-  onOpenChat?: () => void;
 }) {
   const params = useLocalSearchParams<{ mode?: string; subject?: string; body?: string }>();
   const { token, user } = useAuth();
@@ -194,7 +189,7 @@ export function SupportMessages({
   const chatBottomClearance = !buyerMode && Platform.OS === 'android'
     ? Math.max(70 + Math.max(insets.bottom - 4, 8) + 12 - insets.bottom, 0)
     : 0;
-  const [mode, setMode] = useState<SupportMode>(buyerMode ? initialMode ?? 'chat' : 'help');
+  const [mode, setMode] = useState<SupportMode>(buyerMode ? 'chat' : 'help');
   const [supportMenuOpen, setSupportMenuOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [subject, setSubject] = useState('');
@@ -214,8 +209,8 @@ export function SupportMessages({
   }, [params.mode, params.subject, params.body]);
 
   useEffect(() => {
-    if (buyerMode && params.mode !== 'tickets') setMode(initialMode ?? 'chat');
-  }, [buyerMode, initialMode, params.mode]);
+    if (buyerMode && params.mode !== 'tickets') setMode('chat');
+  }, [buyerMode, params.mode]);
 
   const settingsQuery = useGetPublicInvestorAppSettings({
     query: { queryKey: getGetPublicInvestorAppSettingsQueryKey(), staleTime: 300_000 },
@@ -313,11 +308,6 @@ export function SupportMessages({
 
   function selectSupportMode(nextMode: SupportMode) {
     motionHaptic('micro');
-    if (buyerMode && nextMode === 'chat' && onOpenChat) {
-      setSupportMenuOpen(false);
-      onOpenChat();
-      return;
-    }
     setMode(nextMode);
     setError('');
     setNotice('');
@@ -330,7 +320,6 @@ export function SupportMessages({
     scrollable={mode !== 'chat'}
     hideHeader={buyerMode}
     edgeToEdgeContent={buyerMode && mode === 'chat'}
-    safeAreaTop={buyerMode && mode === 'chat'}
   >
     {buyerMode ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14, marginHorizontal: mode === 'chat' ? 20 : 0 }}>
       {onBack ? <Pressable
@@ -356,16 +345,10 @@ export function SupportMessages({
       <View style={{ flex: 1 }}>
         <Text style={{ color: colors.foreground, fontSize: 20, fontWeight: '700' }}>Buyer support</Text>
         <Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 2 }}>
-          {mode === 'options'
-            ? 'Help Center, live chat, and support tickets'
-            : mode === 'chat'
-              ? 'Messages with OG Exports support'
-              : mode === 'help'
-                ? 'Help Center'
-                : 'Support tickets'}
+          {mode === 'chat' ? 'Messages with OG Exports support' : mode === 'help' ? 'Help Center' : 'Support tickets'}
         </Text>
       </View>
-      {mode !== 'options' ? <Pressable
+      <Pressable
         testID="buyer-support-mode-menu"
         accessibilityRole="button"
         accessibilityLabel="More support options"
@@ -385,7 +368,7 @@ export function SupportMessages({
         })}
       >
         <Feather name="more-vertical" size={19} color={colors.primary} />
-      </Pressable> : null}
+      </Pressable>
     </View> : null}
     {!buyerMode ? <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 7, marginBottom: 14 }}>
       {([
@@ -408,10 +391,6 @@ export function SupportMessages({
 
     {error ? <ErrorState message={error} /> : null}
     {notice ? <Card><Text style={{ color: colors.primary, lineHeight: 20 }}>{notice}</Text></Card> : null}
-
-    {mode === 'options' ? <>
-      <BuyerSupportOptions onSelect={selectSupportMode} />
-    </> : null}
 
     {mode === 'help' ? <>
       <Card>
@@ -477,14 +456,7 @@ export function SupportMessages({
       </Card>
     </> : null}
 
-    {mode === 'chat' ? <>
-      <KeyboardAvoidingView
-        style={{ flex: 1, paddingBottom: chatBottomClearance }}
-        behavior="padding"
-        keyboardVerticalOffset={0}
-        automaticOffset
-        enabled={!buyerMode}
-      >
+    {mode === 'chat' ? <View style={{ flex: 1 }}>
         {buyerMode ? <>
           {conversationQuery.isLoading ? <Card><Text style={{ color: colors.mutedForeground }}>Opening your support conversation…</Text></Card> : null}
           {conversationQuery.isError ? <ErrorState message="Your support conversation could not be opened." error={conversationQuery.error} onRetry={() => void conversationQuery.refetch()} /> : null}
@@ -500,7 +472,12 @@ export function SupportMessages({
               onSent={() => void messagesQuery.refetch()}
             />
           </View> : null}
-        </> : <>
+        </> : <KeyboardAvoidingView
+          style={{ flex: 1, paddingBottom: chatBottomClearance }}
+          behavior="padding"
+          keyboardVerticalOffset={0}
+          automaticOffset
+        >
         <Card>
           <Text style={{ color: colors.foreground, fontWeight: '700' }}>Investor support conversation</Text>
           <Text style={{ color: colors.mutedForeground, fontSize: 11, lineHeight: 17, marginTop: 4 }}>
@@ -556,9 +533,8 @@ export function SupportMessages({
             <Action title="Send message" icon="send" loading={send.isPending} disabled={!message.trim()} onPress={() => void sendMessage()} />
           </Card>
         </View> : null}
-        </>}
-      </KeyboardAvoidingView>
-    </> : null}
+        </KeyboardAvoidingView>}
+    </View> : null}
 
     {mode === 'tickets' ? <>
       <Section title="Create a support ticket" />
@@ -631,7 +607,11 @@ export function SupportMessages({
               <Text style={{ color: colors.accentText, fontSize: 9, fontWeight: '900', letterSpacing: 1.15, paddingHorizontal: 9, paddingTop: 4, paddingBottom: 8 }}>
                 OG EXPORTS · SUPPORT
               </Text>
-              {buyerSupportModes.map(({ value, label, description, icon }) => {
+              {([
+                ['chat', 'Live chat', 'Message our support team', 'message-circle'],
+                ['help', 'Help Center', 'Guides and account help', 'help-circle'],
+                ['tickets', 'Tickets', 'Requests and status updates', 'file-text'],
+              ] as const).map(([value, label, description, icon]) => {
                 const active = mode === value;
                 return (
                   <Pressable

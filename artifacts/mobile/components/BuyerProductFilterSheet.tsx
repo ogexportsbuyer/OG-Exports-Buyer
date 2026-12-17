@@ -245,9 +245,9 @@ export function BuyerProductFilterSheet({ visible, products, apiCategories, sear
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const [filters, setFilters] = useState<BuyerProductFilterState>(() => ({ ...initialFilters }));
-  const categoryTree = useMemo(() => mergeBuyerProductCategories(apiCategories, products), [apiCategories, products]);
+  const categoryTree = useMemo(() => mergeBuyerProductCategories(apiCategories), [apiCategories]);
   const selectedCategory = categoryTree.find(item => item.name === filters.category);
-  const resultCount = filterBuyerProducts(products, filters, search).length;
+  const resultCount = filterBuyerProducts(products, filters, search, apiCategories).length;
   const activeCount = buyerProductFilterCount(filters);
   const facets = (facet: BuyerProductFacet) => buyerProductFacetValues(products, facet);
 
@@ -393,9 +393,8 @@ export function BuyerProductFilterSheet({ visible, products, apiCategories, sear
         />
         <GlassPopupSurface
           testID="buyer-product-filter-sheet"
-          accessibilityViewIsModal
           style={{
-            height: Math.min(height * 0.88, 760),
+            height: Math.min(height * 0.92, 850),
             paddingTop: 8,
             paddingBottom: Math.max(insets.bottom, 12),
             borderTopLeftRadius: 28,

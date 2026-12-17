@@ -42,7 +42,7 @@ export default function BuyerProducts() {
   const pendingProduct = Array.isArray(routePendingProduct) ? routePendingProduct[0] : routePendingProduct;
   const catalogEnabled = ready && !!apiOrigin;
   const productsQuery = useGetProducts({ per_page: 100 }, { query: { queryKey: getGetProductsQueryKey({ per_page: 100 }), enabled: catalogEnabled, retry: false, staleTime: 60_000 } });
-  const categoriesQuery = useGetProductCategories({ query: { queryKey: getGetProductCategoriesQueryKey(), enabled: catalogEnabled, retry: 1, staleTime: 300_000 } });
+  const categoriesQuery = useGetProductCategories({ query: { queryKey: getGetProductCategoriesQueryKey(), enabled: catalogEnabled, retry: false, staleTime: 300_000 } });
   const addToCart = useAddBuyerCartItem();
   const products = rowsFromResponse(productsQuery.data);
   const apiCategories = rowsFromResponse(categoriesQuery.data);
@@ -83,8 +83,8 @@ export default function BuyerProducts() {
   }, [initialSearch]);
 
   const filteredProducts = useMemo(
-    () => filterBuyerProducts(products, filters, search),
-    [filters, products, search],
+    () => filterBuyerProducts(products, filters, search, apiCategories),
+    [apiCategories, filters, products, search],
   );
   const activeFilterCount = buyerProductFilterCount(filters);
   const productCardWidth = Math.min(224, (windowWidth - 54) / 2);
@@ -235,6 +235,11 @@ export default function BuyerProducts() {
 
       {!ready ? <LoadingCard label="Connecting to the OG Exports catalogue…" lines={2} /> : null}
       {ready && !apiOrigin ? <ErrorState message="The product catalogue is not connected. Please try again later." /> : null}
+      {categoriesQuery.isError ? (
+        <Text style={{ color: colors.destructive, fontSize: 12, marginBottom: 12 }}>
+          Categories could not be loaded. You can still search all products.
+        </Text>
+      ) : null}
       {actionError ? (
         <Text accessibilityRole="alert" style={{ color: colors.destructive, fontSize: 13, lineHeight: 19, marginBottom: 12 }}>
           {actionError}

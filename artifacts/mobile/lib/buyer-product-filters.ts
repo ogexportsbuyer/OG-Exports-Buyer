@@ -1,3 +1,5 @@
+import { buyerExportCategories } from './buyer-export-categories.ts';
+
 type Json = Record<string, unknown>;
 
 function record(value: unknown): Json {
@@ -38,42 +40,46 @@ function categoryName(product: Json): string {
 
 export type BuyerProductCategory = { name: string; subcategories: string[] };
 
-export const BUYER_PRODUCT_CATEGORY_TREE: BuyerProductCategory[] = [
-  { name: 'Fresh Produce', subcategories: ['Fresh Fruits', 'Fresh Vegetables', 'Fresh Herbs', 'Fresh Tubers & Roots', 'Fresh Spices'] },
-  { name: 'Grains & Cereals', subcategories: ['Rice', 'Wheat', 'Maize / Corn', 'Barley', 'Sorghum', 'Millet', 'Other Cereals'] },
-  { name: 'Processed Foods', subcategories: ['Rice Products', 'Flour & Milling Products', 'Starches', 'Frozen Foods', 'Dried Foods', 'Canned & Preserved Foods', 'Ready-to-Cook Foods', 'Food Ingredients'] },
-  { name: 'Seeds & Oilseeds', subcategories: ['Sesame Seeds', 'Sunflower Seeds', 'Mustard Seeds', 'Flaxseeds', 'Pumpkin Seeds', 'Chia Seeds', 'Other Oilseeds'] },
-  { name: 'Edible Oils & Fats', subcategories: ['Sunflower Oil', 'Soybean Oil', 'Palm Oil', 'Canola Oil', 'Mustard Oil', 'Sesame Oil', 'Other Vegetable Oils'] },
-  { name: 'Spices, Herbs & Condiments', subcategories: ['Whole Spices', 'Ground Spices', 'Chili Products', 'Turmeric', 'Coriander', 'Natural Herbs', 'Salt & Mineral Salts'] },
-  { name: 'Animal Feed & Fodder', subcategories: ['Animal Feed', 'Poultry Feed', 'Cattle Feed', 'Feed Ingredients', 'Silage', 'Fodder & Hay', 'Feed Supplements'] },
-  { name: 'Natural & Woven Products', subcategories: ['Reed Mats', 'Bamboo Products', 'Woven Mats', 'Natural Fiber Products', 'Handcrafted Products', 'Agricultural Fiber Products'] },
-  { name: 'Industrial & Manufactured Goods', subcategories: ['Packaging Materials', 'Jute Products', 'Woven Sacks & Bags', 'Industrial Raw Materials', 'Construction Materials', 'Household Products', 'Other Manufactured Goods'] },
-  { name: 'Agricultural Inputs', subcategories: ['Planting Seeds', 'Crop Protection Products', 'Organic Fertilizers', 'Agricultural Fertilizers', 'Soil Conditioners', 'Other Farm Inputs'] },
-];
+export const BUYER_PRODUCT_CATEGORY_TREE: BuyerProductCategory[] = buyerExportCategories.map(category => ({
+  name: category.title,
+  subcategories: [...category.subcategories],
+}));
 
-const CATEGORY_ALIASES: Record<string, string[]> = {
-  'Fresh Produce': ['fresh produce', 'fresh fruit', 'fresh vegetable', 'fresh herb', 'fresh tuber', 'fresh root', 'fresh spice'],
-  'Grains & Cereals': ['grain', 'cereal', 'rice', 'wheat', 'maize', 'corn', 'barley', 'sorghum', 'millet'],
-  'Processed Foods': ['processed food', 'rice product', 'flour', 'milling', 'starch', 'frozen food', 'dried food', 'canned food', 'ready to cook', 'food ingredient'],
-  'Seeds & Oilseeds': ['seed', 'oilseed'],
-  'Edible Oils & Fats': ['edible oil', 'vegetable oil', 'oil and fat'],
-  'Spices, Herbs & Condiments': ['spice', 'herb', 'condiment', 'turmeric', 'coriander', 'chili', 'salt'],
-  'Animal Feed & Fodder': ['animal feed', 'poultry feed', 'cattle feed', 'fodder', 'silage', 'feed supplement'],
-  'Natural & Woven Products': ['reed mat', 'bamboo', 'woven', 'natural fiber', 'handcrafted', 'agricultural fiber'],
-  'Industrial & Manufactured Goods': ['industrial', 'manufactured', 'packaging material', 'jute', 'sack', 'construction material', 'household product'],
-  'Agricultural Inputs': ['planting seed', 'crop protection', 'fertilizer', 'soil conditioner', 'farm input'],
-};
+const CATEGORY_ALIASES: Record<string, string[]> = Object.fromEntries(
+  buyerExportCategories.map(category => [
+    category.title,
+    [category.title, ...category.aliases, ...category.subcategories],
+  ]),
+);
 
 const SUBCATEGORY_ALIASES: Record<string, string[]> = {
-  'Maize / Corn': ['maize', 'corn'],
-  'Fresh Tubers & Roots': ['tuber', 'root', 'potato', 'yam'],
+  'Maize / Corn': ['maize', 'corn', 'yellow maize'],
+  'Fresh Fruits': ['fruit', 'mango', 'kinnow', 'orange'],
+  'Fresh Vegetables': ['vegetable', 'vegetables', 'onion', 'onions'],
+  'Potatoes & Tubers': ['potato', 'tuber', 'root', 'yam'],
+  'Mangoes': ['mango'],
+  'Onions': ['onion'],
+  'Sesame Seeds': ['sesame', 'sesame seed'],
+  'Chickpeas': ['chickpea', 'gram', 'chana'],
+  'Lentils': ['lentil', 'daal', 'dal'],
+  'Sunflower Seeds': ['sunflower seed'],
+  'Mustard Seeds': ['mustard seed'],
+  'Flaxseeds': ['flax', 'linseed'],
+  'Pumpkin Seeds': ['pumpkin seed'],
+  'Chia Seeds': ['chia seed'],
+  'Chilli': ['chili', 'chilli products', 'chili products'],
+  'Chilli Products': ['chili', 'chilli'],
+  'Cumin': ['cumin seed', 'cumin seeds'],
+  'Edible Oils': ['edible oil', 'oil and fat'],
+  'Other Vegetable Oils': ['vegetable oil', 'other vegetable oil'],
   'Other Cereals': ['other cereal', 'barley', 'sorghum', 'millet'],
   'Other Oilseeds': ['other oilseed'],
-  'Other Vegetable Oils': ['other vegetable oil'],
-  'Salt & Mineral Salts': ['salt', 'mineral salt'],
+  'Canned & Preserved Foods': ['canned food', 'preserved food'],
+  'Ready-to-Cook Foods': ['ready to cook'],
   'Fodder & Hay': ['fodder', 'hay'],
   'Natural Fiber Products': ['natural fiber', 'natural fibre'],
   'Agricultural Fiber Products': ['agricultural fiber', 'agricultural fibre'],
+  'Salt & Mineral Salts': ['salt', 'mineral salt'],
 };
 
 export type BuyerProductFilterState = {
@@ -128,45 +134,56 @@ export function emptyBuyerProductFilters(): BuyerProductFilterState {
   };
 }
 
-const CATEGORY_API_ALIASES: Record<string, string> = {
-  'processed food': 'Processed Foods',
-  grains: 'Grains & Cereals',
-  rice: 'Grains & Cereals',
-};
+function subcategoryForRoute(category: BuyerProductCategory, value: string): string | undefined {
+  const key = normalized(value);
+  return category.subcategories.find(subcategory => (
+    normalized(subcategory) === key
+    || (SUBCATEGORY_ALIASES[subcategory] ?? []).some(alias => normalized(alias) === key)
+  ));
+}
 
-export function mergeBuyerProductCategories(apiCategories: Json[], products: Json[] = []): BuyerProductCategory[] {
+function categoryParentForValue(value: string): string | undefined {
+  const key = normalized(value);
+  if (!key) return undefined;
+  for (const category of buyerExportCategories) {
+    if (
+      normalized(category.title) === key
+      || category.aliases.some(alias => normalized(alias) === key)
+      || category.subcategories.some(subcategory => (
+        normalized(subcategory) === key
+        || (SUBCATEGORY_ALIASES[subcategory] ?? []).some(alias => normalized(alias) === key)
+      ))
+    ) return category.title;
+  }
+  return undefined;
+}
+
+export function mergeBuyerProductCategories(apiCategories: Json[]): BuyerProductCategory[] {
   const result = BUYER_PRODUCT_CATEGORY_TREE.map(item => ({ ...item, subcategories: [...item.subcategories] }));
-  const categoryNames = [
-    ...apiCategories.map(category => first(category, ['name'])),
-    ...products.map(categoryName),
-  ];
-  for (const name of categoryNames) {
+  for (const category of apiCategories) {
+    const name = first(category, ['name', 'label', 'title']);
     if (!name) continue;
-    if (name === 'General') continue;
-    const canonical = CATEGORY_API_ALIASES[name.trim().toLowerCase()] ?? name;
-    const knownParent = result.some(item => item.name.toLowerCase() === canonical.toLowerCase());
-    const knownSubcategory = result.some(item => item.subcategories.some(child => child.toLowerCase() === name.toLowerCase()));
-    if (!knownParent && !knownSubcategory) result.push({ name, subcategories: [] });
+    if (categoryParentForValue(name)) continue;
+    if (!result.some(item => normalized(item.name) === normalized(name))) result.push({ name, subcategories: [] });
   }
   return result;
 }
 
 export function filtersFromBuyerCategoryRoute(value: string): Pick<BuyerProductFilterState, 'category' | 'subcategory'> {
-  const normalized = value.trim().toLowerCase();
-  if (!normalized || normalized === 'all' || normalized === 'all products' || normalized === 'all categories') {
+  const key = normalized(value);
+  if (!key || key === 'all' || key === 'all products' || key === 'all categories') {
     return { category: '', subcategory: '' };
   }
-  const apiAlias = CATEGORY_API_ALIASES[normalized];
   for (const category of BUYER_PRODUCT_CATEGORY_TREE) {
-    const subcategory = category.subcategories.find(child => child.toLowerCase() === normalized);
+    const subcategory = subcategoryForRoute(category, value);
     if (subcategory) return { category: category.name, subcategory };
   }
   for (const category of BUYER_PRODUCT_CATEGORY_TREE) {
-    if (category.name.toLowerCase() === normalized || category.name === apiAlias) {
+    if (categoryParentForValue(value) === category.name) {
       return { category: category.name, subcategory: '' };
     }
   }
-  return { category: apiAlias ?? value, subcategory: '' };
+  return { category: value, subcategory: '' };
 }
 
 function normalized(value: string) {
@@ -203,22 +220,84 @@ function specs(product: Json): string[] {
     .filter(Boolean);
 }
 
-function categoryFields(product: Json): string[] {
-  const category = record(product).category;
+function apiCategoryFields(product: Json, apiCategories: Json[]): string[] {
+  const row = record(product);
+  const category = record(row.category);
+  const categoryId = first(row, ['category_id', 'categoryId', 'product_category_id']) || first(category, ['id']);
+  if (!categoryId) return [];
+  const relatedCategory = apiCategories.find(item => {
+    const id = first(item, ['id', 'category_id']);
+    return id && id === categoryId;
+  });
+  if (!relatedCategory) return [];
+  const parentId = first(relatedCategory, ['parent_id', 'parentId']);
+  const parentCategory = parentId
+    ? apiCategories.find(item => first(item, ['id', 'category_id']) === parentId)
+    : undefined;
   return [
-    categoryName(product),
-    ...fieldValues(product, ['category_name', 'subcategory', 'sub_category', 'subcategory_name']),
-    ...fieldValues(record(category), ['name']),
+    first(relatedCategory, ['name', 'label', 'title']),
+    first(record(relatedCategory.parent), ['name', 'label', 'title']),
+    first(parentCategory ?? {}, ['name', 'label', 'title']),
   ].filter(Boolean);
 }
 
-function productText(product: Json): string {
+function categoryFields(product: Json, apiCategories: Json[] = []): string[] {
+  const category = record(product).category;
+  return [
+    categoryName(product),
+    ...fieldValues(product, ['category_name', 'categoryName', 'subcategory', 'sub_category', 'subcategory_name', 'categories']),
+    ...fieldValues(record(category), ['name', 'label']),
+    ...fieldValues(record(record(category).parent), ['name', 'label']),
+    ...apiCategoryFields(product, apiCategories),
+  ].filter(Boolean);
+}
+
+function inferCategoryFromProduct(product: Json): string | undefined {
+  const title = normalized(first(product, ['name', 'title']));
+  const details = normalized([
+    first(product, ['short_description', 'shortDescription']),
+    first(product, ['description']),
+    first(product, ['product_type', 'productType', 'type']),
+  ].join(' '));
+  if (!title && !details) return undefined;
+
+  const ranked = buyerExportCategories.map(category => {
+    let score = 0;
+    const terms = [
+      ...(CATEGORY_ALIASES[category.title] ?? [category.title]),
+      ...category.subcategories.flatMap(subcategory => SUBCATEGORY_ALIASES[subcategory] ?? []),
+    ];
+    for (const term of terms) {
+      const key = normalized(term);
+      if (key.length < 3) continue;
+      if (title.includes(key)) score = Math.max(score, 100 + key.length);
+      else if (details.includes(key)) score = Math.max(score, key.length);
+    }
+    return { name: category.title, score };
+  }).filter(item => item.score > 0).sort((left, right) => right.score - left.score);
+
+  if (ranked.length === 0 || ranked[0].score === ranked[1]?.score) return undefined;
+  return ranked[0].name;
+}
+
+function primaryBuyerProductCategory(product: Json, apiCategories: Json[] = []): string | undefined {
+  const categoryValues = categoryFields(product, apiCategories)
+    .filter(value => normalized(value) && normalized(value) !== 'general');
+  for (const value of categoryValues) {
+    const canonical = categoryParentForValue(value);
+    if (canonical) return canonical;
+  }
+  if (categoryValues.length > 0) return categoryValues[0];
+  return inferCategoryFromProduct(product);
+}
+
+function productText(product: Json, apiCategories: Json[] = []): string {
   return [
     first(product, ['name']),
     first(product, ['short_description', 'shortDescription']),
     first(product, ['description']),
     first(product, ['sku']),
-    ...categoryFields(product),
+    ...categoryFields(product, apiCategories),
     ...fieldValues(product, ['product_type', 'type', 'origin', 'supplier_location', 'supplier_location_name', 'supplier.location', 'supplier.country', 'supplier.city', 'supplier.type']),
     ...fieldValues(product, ['certifications', 'packaging_options', 'incoterms', 'trade_terms', 'delivery_terms']),
     ...specs(product),
@@ -231,14 +310,13 @@ function matchesAny(value: string, candidates: string[], aliases: string[] = [])
   return choices.some(candidate => text.includes(candidate));
 }
 
-function matchesCategory(product: Json, category: string, subcategory: string): boolean {
-  const categoryValues = categoryFields(product);
-  const declaredCategory = normalized(categoryValues[0] ?? '');
-  const text = productText(product);
-  const parentAliases = CATEGORY_ALIASES[category] ?? [category];
+function matchesCategory(product: Json, category: string, subcategory: string, apiCategories: Json[]): boolean {
+  const selectedCategory = categoryParentForValue(category) ?? category;
+  const selectedKey = normalized(selectedCategory);
+  const text = productText(product, apiCategories);
+  const productCategory = primaryBuyerProductCategory(product, apiCategories);
   const parentMatched = !category
-    || matchesAny(declaredCategory, [category], parentAliases)
-    || (!declaredCategory || declaredCategory === 'general') && matchesAny(text, [category], parentAliases);
+    || normalized(productCategory ?? '') === selectedKey;
   if (!parentMatched) return false;
   if (!subcategory) return true;
   const childAliases = SUBCATEGORY_ALIASES[subcategory] ?? [subcategory];
@@ -366,10 +444,14 @@ export function buyerHomeMainProducts(products: Json[], productLimit = Number.MA
   return mainProducts;
 }
 
-const BUYER_HOME_CATEGORY_PRIORITY = ['Fresh Produce', 'Grains & Cereals', 'Seeds & Oilseeds'];
+const BUYER_HOME_CATEGORY_PRIORITY: string[] = buyerExportCategories.map(category => category.title);
 
-function orderedBuyerHomeCategories(apiCategories: Json[]): BuyerProductCategory[] {
-  return mergeBuyerProductCategories(apiCategories)
+function orderedBuyerHomeCategories(products: Json[], apiCategories: Json[]): BuyerProductCategory[] {
+  const productCategories = products
+    .map(product => primaryBuyerProductCategory(product, apiCategories))
+    .filter((name): name is string => Boolean(name))
+    .map(name => ({ name }));
+  return mergeBuyerProductCategories([...apiCategories, ...productCategories])
     .map((category, index) => ({ category, index }))
     .sort((left, right) => {
       const leftPriority = BUYER_HOME_CATEGORY_PRIORITY.indexOf(left.category.name);
@@ -382,19 +464,22 @@ function orderedBuyerHomeCategories(apiCategories: Json[]): BuyerProductCategory
 }
 
 export function buyerHomeCategoryLabel(name: string): string {
-  if (name === 'Fresh Produce') return 'Fresh';
-  if (name === 'Grains & Cereals') return 'Grains';
   return name;
 }
 
 export function buyerHomeCategories(products: Json[], apiCategories: Json[]): BuyerProductCategory[] {
-  return orderedBuyerHomeCategories(apiCategories).filter(category => {
+  return orderedBuyerHomeCategories(products, apiCategories).filter(category => {
     const categoryFilter = filtersFromBuyerCategoryRoute(category.name);
-    return filterBuyerProducts(products, { ...emptyBuyerProductFilters(), ...categoryFilter }).length > 0;
+    return filterBuyerProducts(products, { ...emptyBuyerProductFilters(), ...categoryFilter }, '', apiCategories).length > 0;
   });
 }
 
-export function filterBuyerProducts(products: Json[], filters: BuyerProductFilterState, search = ''): Json[] {
+export function filterBuyerProducts(
+  products: Json[],
+  filters: BuyerProductFilterState,
+  search = '',
+  apiCategories: Json[] = [],
+): Json[] {
   const term = search.trim().toLowerCase();
   const minMoq = numericInput(filters.moqMinMt);
   const minCapacity = numericInput(filters.capacityMinMt);
@@ -404,8 +489,8 @@ export function filterBuyerProducts(products: Json[], filters: BuyerProductFilte
   const specTerm = filters.specification.trim().toLowerCase();
   const locationTerm = filters.supplierLocation.trim().toLowerCase();
   return products.filter(product => {
-    if (!matchesCategory(product, filters.category, filters.subcategory)) return false;
-    if (term && !productText(product).includes(term)) return false;
+    if (!matchesCategory(product, filters.category, filters.subcategory, apiCategories)) return false;
+    if (term && !productText(product, apiCategories).includes(term)) return false;
     if (filters.productType && !matchesAny(fieldValues(product, ['product_type', 'productType', 'type_of_product']).join(' '), [filters.productType])) return false;
     if (filters.origin && !fieldValues(product, ['origin', 'country_of_origin', 'origin_country']).some(value => normalized(value) === normalized(filters.origin))) return false;
     if (locationTerm && !fieldValues(product, ['supplier_location', 'supplier_location_name', 'supplier_country', 'supplier_city', 'supplier.location', 'supplier.country', 'supplier.city', 'supplier.address', 'company.country', 'company.city']).join(' ').toLowerCase().includes(locationTerm)) return false;
@@ -451,7 +536,7 @@ export function buyerHomeCategoryProducts(
       const categoryFilter = filtersFromBuyerCategoryRoute(category.name);
       const filters = { ...emptyBuyerProductFilters(), ...categoryFilter };
       const matchingProducts: Json[] = [];
-      for (const product of filterBuyerProducts(products, filters)) {
+      for (const product of filterBuyerProducts(products, filters, '', apiCategories)) {
         const key = buyerHomeProductKey(product);
         if (seen.has(key)) continue;
         seen.add(key);

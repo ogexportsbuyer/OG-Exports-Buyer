@@ -14,9 +14,9 @@ import { formatFobPrice } from '@/lib/format-fob-price';
 function SummaryRow({ label, value }: { label: string; value: string }) {
   const colors = useColors();
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginTop: 9 }}>
-      <Text style={{ color: colors.mutedForeground, fontSize: 11 }}>{label}</Text>
-      <Text style={{ color: colors.foreground, flex: 1, fontSize: 11, fontWeight: '700', textAlign: 'right' }}>{value || '—'}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, marginTop: 9 }}>
+      <Text style={{ color: colors.mutedForeground, flex: 1, minWidth: 0, flexShrink: 1, fontSize: 11 }}>{label}</Text>
+      <Text style={{ color: colors.foreground, flex: 1, minWidth: 0, flexShrink: 1, fontSize: 11, fontWeight: '700', textAlign: 'right' }}>{value || '—'}</Text>
     </View>
   );
 }

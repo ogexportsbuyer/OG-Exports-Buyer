@@ -13,7 +13,6 @@ import { useAuth } from '@/context/AuthContext';
 import { useBuyerGuestFlow } from '@/context/BuyerGuestFlowContext';
 import { useColors } from '@/hooks/useColors';
 import {
-  getGetBuyerBankAccountsQueryKey,
   getGetBuyerCartQueryKey,
   getGetBuyerOrdersQueryKey,
   getGetBuyerRfqsQueryKey,
@@ -24,7 +23,6 @@ import {
   useRemoveBuyerCartItem,
   useUpdateBuyerCartItem,
   useCheckoutBuyerCart,
-  useGetBuyerBankAccounts,
   useGetBuyerCart,
   useGetCountries,
   useGetCountryPorts,
@@ -35,8 +33,7 @@ import {
 import { amount, first, list, messageOf, record } from '@/lib/data';
 import { rowsFromResponse } from '@/lib/buyer-data';
 import { formatFobPrice } from '@/lib/format-fob-price';
-import { buyerCartCommonPaymentTerms, buyerCartPaymentTerms } from '@/lib/buyer-product-data';
-import { buyerProductUnitOfMeasure } from '@/lib/buyer-pricing';
+import { buyerCartPaymentTerms, buyerCartSharedPaymentTerms } from '@/lib/buyer-product-data';
 import { buyerCartItemMinimumQuantity, nextBuyerCartQuantity } from '@/lib/buyer-cart-flow';
 import {
   buildBuyerCheckoutNotes,
@@ -55,10 +52,6 @@ function strings(value: unknown) {
   return Array.isArray(value)
     ? value.filter((item): item is string => typeof item === 'string' && !!item.trim())
     : [];
-}
-
-function isDefaultAccount(value: unknown) {
-  return value === true || value === 1 || value === '1';
 }
 
 function SelectableCard({
@@ -97,9 +90,9 @@ function SelectableCard({
 function SummaryRow({ label, value }: { label: string; value: string }) {
   const colors = useColors();
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginTop: 9 }}>
-      <Text style={{ color: colors.mutedForeground, fontSize: 11 }}>{label}</Text>
-      <Text style={{ color: colors.foreground, flex: 1, fontSize: 11, fontWeight: '700', textAlign: 'right' }}>{value || '—'}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, marginTop: 9 }}>
+      <Text style={{ color: colors.mutedForeground, flex: 1, minWidth: 0, flexShrink: 1, fontSize: 11 }}>{label}</Text>
+      <Text style={{ color: colors.foreground, flex: 1, minWidth: 0, flexShrink: 1, fontSize: 11, fontWeight: '700', textAlign: 'right' }}>{value || '—'}</Text>
     </View>
   );
 }
@@ -115,8 +108,7 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
   const cartQuery = useGetBuyerCart({ query: { queryKey: getGetBuyerCartQueryKey(), enabled: Boolean(token), staleTime: 10_000 } });
   const countriesQuery = useGetCountries({ query: { queryKey: getGetCountriesQueryKey(), enabled: ready && Boolean(apiOrigin), staleTime: 300_000 } });
   const incotermsQuery = useGetIncoterms({ query: { queryKey: getGetIncotermsQueryKey(), enabled: ready && Boolean(apiOrigin), staleTime: 300_000 } });
-  const paymentMethodsQuery = useGetPaymentMethods({ query: { queryKey: getGetPaymentMethodsQueryKey(), enabled: ready && Boolean(apiOrigin), staleTime: 300_000 } });
-  const bankAccountsQuery = useGetBuyerBankAccounts({ query: { queryKey: getGetBuyerBankAccountsQueryKey(), enabled: Boolean(token), staleTime: 300_000 } });
+  const paymentMethodsQuery = useGetPaymentMethods({ query: { queryKey: getGetPaymentMethodsQueryKey(), enabled: !cartMode && ready && Boolean(apiOrigin), staleTime: 300_000 } });
   const [step, setStep] = useState<CheckoutStep>(1);
   const [countryId, setCountryId] = useState<number | null>(null);
   const [portId, setPortId] = useState<number | null>(null);
@@ -127,7 +119,6 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
   const [notes, setNotes] = useState('');
   const [paymentMethodCode, setPaymentMethodCode] = useState('');
   const [paymentFieldValues, setPaymentFieldValues] = useState<Record<string, string>>({});
-  const [selectedBankId, setSelectedBankId] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [error, setError] = useState('');
   const [completion, setCompletion] = useState<CheckoutComplete | null>(null);
@@ -178,20 +169,12 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
     })
     .filter(option => Boolean(option.value));
   const productPaymentTerms = buyerCartPaymentTerms(cartItems);
-  const sharedPaymentTerms = buyerCartCommonPaymentTerms(productPaymentTerms);
-  const selectedProductPaymentTerms = productPaymentTerms.map(product => ({
-    productName: product.productName,
-    term: paymentTerm,
-  }));
+  const sharedPaymentTerms = buyerCartSharedPaymentTerms(productPaymentTerms);
   const paymentMethods = rowsFromResponse(paymentMethodsQuery.data);
-  const bankAccounts = rowsFromResponse(bankAccountsQuery.data);
   const selectedCountry = countries.find(country => amount(country, ['id']) === countryId);
   const selectedPort = ports.find(port => amount(port, ['id']) === portId);
   const selectedMethod = paymentMethods.find(method => first(method, ['code']) === paymentMethodCode);
   const methodFields = strings(selectedMethod?.fields);
-  const selectedBank = bankAccounts.find(account => first(account, ['id']) === selectedBankId)
-    ?? bankAccounts.find(account => isDefaultAccount(account.is_default))
-    ?? bankAccounts[0];
   const isFob = incoterm.trim().toUpperCase() === 'FOB';
   const isBusy = placeOrder.isPending || requestQuote.isPending;
   const hasUnpricedItems = cartItems.some(item => (amount(item, ['unit_price']) ?? 0) <= 0);
@@ -219,27 +202,30 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
     if (!resumeAction || !guestFlow.ready || restoredDraft.current || cartQuery.isLoading || waitingForGuestCart) return;
     const draft = guestFlow.checkoutDraft;
     if (draft) {
-      setStep(draft.step);
+      setStep(cartMode && draft.step > 1 ? 2 : draft.step);
       setCountryId(draft.countryId);
       setPortId(draft.portId);
       setPortSearch(draft.portSearch);
       setIncoterm(draft.incoterm);
-      const savedTerms = Object.values(draft.paymentTermsByItem ?? {}).filter(Boolean);
-      const consistentSavedTerm = savedTerms.length && savedTerms.every(term => term === savedTerms[0])
-        ? savedTerms[0]
-        : '';
-      const savedPaymentTerm = draft.paymentTerm ?? draft.paymentTerms ?? consistentSavedTerm;
-      setPaymentTerm(sharedPaymentTerms.includes(savedPaymentTerm) ? savedPaymentTerm : '');
+      const legacyTerms = Object.values(draft.paymentTermsByItem ?? {}).map(term => term.trim()).filter(Boolean);
+      const uniqueLegacyTerms = Array.from(new Set(legacyTerms));
+      setPaymentTerm(draft.paymentTerms?.trim() || (uniqueLegacyTerms.length === 1 ? uniqueLegacyTerms[0] : ''));
       setDeliveryDate(draft.deliveryDate);
       setNotes(draft.notes);
       setPaymentMethodCode(draft.paymentMethodCode);
       setPaymentFieldValues(draft.paymentFieldValues);
-      setSelectedBankId(draft.selectedBankId);
       setTermsAccepted(draft.termsAccepted);
     }
     restoredDraft.current = true;
     setRestoredDraftReady(true);
-  }, [cartQuery.isLoading, guestFlow.checkoutDraft, guestFlow.ready, resumeAction, waitingForGuestCart]);
+  }, [cartMode, cartQuery.isLoading, guestFlow.checkoutDraft, guestFlow.ready, resumeAction, waitingForGuestCart]);
+
+  useEffect(() => {
+    if (paymentTerm && !sharedPaymentTerms.includes(paymentTerm)) {
+      setPaymentTerm('');
+      setTermsAccepted(false);
+    }
+  }, [paymentTerm, sharedPaymentTerms]);
 
   function selectCountry(countryIdValue: string) {
     const country = countries.find(option => first(option, ['id']) === countryIdValue);
@@ -271,14 +257,12 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
       portId,
       portSearch,
       incoterm,
-      paymentTerm,
-      paymentTerms: paymentTerm,
       paymentTermsByItem: Object.fromEntries(productPaymentTerms.map(product => [product.key, paymentTerm])),
+      paymentTerms: paymentTerm,
       deliveryDate,
       notes,
       paymentMethodCode,
       paymentFieldValues,
-      selectedBankId,
       termsAccepted,
       resumeAction: action,
     };
@@ -381,9 +365,7 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
       return false;
     }
     if (!sharedPaymentTerms.includes(paymentTerm)) {
-      setError(sharedPaymentTerms.length
-        ? 'Select one payment term that is available for every product in your cart.'
-        : 'No payment term is shared by all products. Contact OG Exports before continuing.');
+      setError('Select a payment term for every product from its admin-provided options.');
       return false;
     }
     if (!isFutureBuyerDeliveryDate(deliveryDate)) {
@@ -405,7 +387,6 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
   function validatePayment() {
     if (!isFob) return true;
     if (!selectedMethod || !paymentMethodCode) { setError('Select a payment method.'); return false; }
-    if (token && !selectedBank) { setError('Select an active OG Exports bank account.'); return false; }
     if (hasUnpricedItems) {
       setError('One or more products need a confirmed price. Go back and choose a non-FOB term to request a quotation.');
       return false;
@@ -420,11 +401,11 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
 
   function continueFromPayment() {
     setError('');
-    if (paymentMethodsQuery.isError || (token && bankAccountsQuery.isError)) {
-      setError('Payment details could not be loaded. Refresh the failed list before continuing.');
+    if (paymentMethodsQuery.isError) {
+      setError('Payment methods could not be loaded. Refresh the list before continuing.');
       return;
     }
-    if (paymentMethodsQuery.isLoading || (token && bankAccountsQuery.isLoading)) return;
+    if (paymentMethodsQuery.isLoading) return;
     if (validatePayment()) setStep(3);
   }
 
@@ -456,7 +437,7 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
           destination_port_id: portId,
           incoterm,
           required_delivery_date: deliveryDate,
-          notes: buildBuyerCheckoutNotes(notes, selectedProductPaymentTerms),
+          notes: buildBuyerCheckoutNotes(notes, paymentTerm),
         },
       });
       const payload = record(record(response).data);
@@ -473,42 +454,26 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
   async function submitOrder() {
     setError('');
     if (!validateDelivery()) { setStep(1); return; }
-    if (!validatePayment()) { setStep(2); return; }
+    if (!cartMode && !validatePayment()) { setStep(2); return; }
     if (!termsAccepted) { setError('Confirm the order details before placing the order.'); return; }
     if (token && guestFlow.cart.length) {
       setError('Sync your saved cart before submitting. Use Retry cart sync, then try again.');
       return;
     }
-    if (countryId === null || portId === null || !selectedMethod) return;
+    if (countryId === null || portId === null || (!cartMode && !selectedMethod)) return;
     if (!token) {
       await requestSignInToFinish('order');
       return;
     }
-    if (!selectedBank) {
-      setError('Select an active OG Exports bank account.');
-      setStep(2);
-      return;
-    }
-
-    const accountName = first(selectedBank, ['bank_name', 'bankName'], 'OG Exports');
-    const accountTitle = first(selectedBank, ['account_title', 'account_name', 'accountTitle']);
-    const accountNumber = first(selectedBank, ['iban', 'account_number', 'accountNumber']);
-    const swift = first(selectedBank, ['swift_code', 'swift']);
-    const bankDetails = [
-      `Pay to: ${accountName}`,
-      accountTitle ? `Account title: ${accountTitle}` : '',
-      accountNumber ? `IBAN / account: ${accountNumber}` : '',
-      swift ? `SWIFT: ${swift}` : '',
-    ].filter(Boolean).join(' · ');
-    const paymentDetails = methodFields
+    const paymentDetails = (cartMode ? [] : methodFields)
       .map(field => paymentFieldValues[field]?.trim() ? `${field}: ${paymentFieldValues[field].trim()}` : '')
       .filter(Boolean);
-    const orderNotes = buildBuyerOrderNotes(buildBuyerCheckoutNotes(notes, selectedProductPaymentTerms), bankDetails, paymentDetails);
+    const orderNotes = buildBuyerOrderNotes(buildBuyerCheckoutNotes(notes, paymentTerm), paymentDetails);
 
     try {
       const response = await placeOrder.mutateAsync({
         data: {
-          payment_method: paymentMethodCode,
+          ...(!cartMode ? { payment_method: paymentMethodCode } : {}),
           destination_country_id: countryId,
           destination_port_id: portId,
           incoterm,
@@ -530,11 +495,9 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
 
   useEffect(() => {
     if (!resumeAction || !token || !guestFlow.ready || !restoredDraftReady || attemptedResume.current === resumeAction) return;
-    if (cartQuery.isLoading || waitingForGuestCart || countriesQuery.isLoading || incotermsQuery.isLoading || paymentMethodsQuery.isLoading) return;
+    if (cartQuery.isLoading || waitingForGuestCart || countriesQuery.isLoading || incotermsQuery.isLoading || (!cartMode && paymentMethodsQuery.isLoading)) return;
     if (countryId !== null && portsQuery.isLoading) return;
-    if (resumeAction === 'order' && isFob && bankAccountsQuery.isLoading) return;
-    if (cartQuery.isError || countriesQuery.isError || incotermsQuery.isError || paymentMethodsQuery.isError || portsQuery.isError) return;
-    if (resumeAction === 'order' && isFob && bankAccountsQuery.isError) return;
+    if (cartQuery.isError || countriesQuery.isError || incotermsQuery.isError || (!cartMode && paymentMethodsQuery.isError) || portsQuery.isError) return;
     attemptedResume.current = resumeAction;
     if (resumeAction === 'quote') void submitQuotationRequest();
     else void submitOrder();
@@ -550,12 +513,11 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
     countriesQuery.isError,
     incotermsQuery.isLoading,
     incotermsQuery.isError,
+    cartMode,
     paymentMethodsQuery.isLoading,
     paymentMethodsQuery.isError,
     portsQuery.isLoading,
     portsQuery.isError,
-    bankAccountsQuery.isLoading,
-    bankAccountsQuery.isError,
     countryId,
     isFob,
   ]);
@@ -603,12 +565,16 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
   }
 
   const steps = isFob
-    ? [{ number: 1, label: 'Delivery' }, { number: 2, label: 'Payment' }, { number: 3, label: 'Review' }]
-    : [{ number: 1, label: 'Delivery' }, { number: 2, label: 'Review request' }];
+    ? cartMode
+      ? [{ number: 1, label: 'Delivery' }, { number: 2, label: 'Review' }]
+      : [{ number: 1, label: 'Delivery' }, { number: 2, label: 'Payment' }, { number: 3, label: 'Review' }]
+    : [{ number: 1, label: 'Delivery' }, { number: 2, label: 'Review' }];
   const pageSubtitle = step === 1
     ? 'Confirm where and when your products are needed'
     : step === 2 && isFob
-      ? 'Choose a payment method and OG Exports account'
+      ? cartMode
+        ? 'Review & confirm order'
+        : 'Choose the method you intend to use for this trade. No payment is taken in this app.'
       : step === 2
         ? 'Check your quotation request before sending'
         : 'Review everything before placing your order';
@@ -616,7 +582,9 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
   return (
     <Screen
       title={cartMode ? 'Your cart' : 'Checkout'}
-      subtitle={cartMode && step === 1 ? 'Review products, delivery, and payment details before placing your order' : pageSubtitle}
+      subtitle={cartMode && step === 1 ? 'Review products and delivery details before placing your order' : pageSubtitle}
+      safeAreaTop
+      extraTopPadding={12}
       refreshable
     >
       {token && (cartQuery.isLoading || waitingForGuestCart) ? <LoadingCard label={waitingForGuestCart ? 'Preparing your saved cart…' : 'Loading your cart…'} /> : null}
@@ -650,7 +618,7 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
                 const complete = step > item.number;
                 return (
                   <React.Fragment key={item.number}>
-                    <View style={{ alignItems: 'center', minWidth: 66 }}>
+                    <View style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
                       <View style={{
                         width: 28,
                         height: 28,
@@ -663,7 +631,7 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
                           ? <Feather name="check" size={14} color={colors.statusSuccess} />
                           : <Text style={{ color: active ? colors.primaryForeground : colors.mutedForeground, fontSize: 11, fontWeight: '800' }}>{item.number}</Text>}
                       </View>
-                      <Text style={{ color: active ? colors.foreground : colors.mutedForeground, fontSize: 9, fontWeight: active ? '800' : '600', marginTop: 5, textAlign: 'center' }}>{item.label}</Text>
+                      <Text numberOfLines={1} ellipsizeMode="tail" style={{ color: active ? colors.foreground : colors.mutedForeground, maxWidth: '100%', flexShrink: 1, fontSize: 9, fontWeight: active ? '800' : '600', marginTop: 5, textAlign: 'center' }}>{item.label}</Text>
                     </View>
                     {index < steps.length - 1 ? <View style={{ height: 1, flex: 1, backgroundColor: complete ? colors.statusSuccess : colors.border, marginHorizontal: 3, marginBottom: 15 }} /> : null}
                   </React.Fragment>
@@ -732,49 +700,30 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
                 {incotermsQuery.isLoading ? <LoadingCard label="Loading delivery terms…" lines={2} /> : null}
                 {incotermsQuery.isError ? <ErrorState message="Delivery terms could not be loaded." error={incotermsQuery.error} onRetry={() => void incotermsQuery.refetch()} /> : null}
                 {!incotermsQuery.isLoading && !incotermsQuery.isError && incotermOptions.length > 0 ? (
-                  <View style={{ marginTop: 14 }}>
-                    <BuyerRfqPicker
-                      label="Delivery term"
-                      value={incoterm}
-                      options={incotermOptions}
-                      placeholder="Search and select a delivery term"
-                      testID="buyer-checkout-incoterm"
-                      emptyMessage="No delivery term found."
-                      onSelect={value => { setIncoterm(value); setTermsAccepted(false); setError(''); }}
-                    />
-                  </View>
+                  <BuyerRfqPicker
+                    label="Delivery term"
+                    value={incoterm}
+                    options={incotermOptions}
+                    placeholder="Search and select a delivery term"
+                    testID="buyer-checkout-incoterm"
+                    emptyMessage="No delivery term found."
+                    onSelect={value => { setIncoterm(value); setTermsAccepted(false); setError(''); }}
+                  />
                 ) : null}
 
                 <BuyerRfqPicker
                   label="Payment term"
                   value={paymentTerm}
-                  options={sharedPaymentTerms.map(value => ({ value, label: value }))}
-                  placeholder={sharedPaymentTerms.length ? 'Select payment term' : 'No shared terms available'}
-                  disabled={!sharedPaymentTerms.length}
+                  options={sharedPaymentTerms.map(term => ({ value: term, label: term }))}
+                  placeholder="Select payment term"
                   testID="buyer-checkout-payment-term"
-                  emptyMessage="No shared payment term found."
+                  emptyMessage="No payment term found."
                   onSelect={value => {
                     setPaymentTerm(value);
                     setTermsAccepted(false);
                     setError('');
                   }}
                 />
-                {productPaymentTerms.length ? (
-                  <Text
-                    accessibilityRole={sharedPaymentTerms.length ? undefined : 'alert'}
-                    style={{
-                      color: sharedPaymentTerms.length ? colors.mutedForeground : colors.accentText,
-                      fontSize: 11,
-                      lineHeight: 16,
-                      marginTop: -4,
-                      marginBottom: 12,
-                    }}
-                  >
-                    {sharedPaymentTerms.length
-                      ? 'One payment term applies to every product in your cart.'
-                      : 'No payment term is available for every product. Contact OG Exports to confirm terms.'}
-                  </Text>
-                ) : null}
 
                 <BuyerDeliveryDatePicker
                   label="Required delivery date"
@@ -794,7 +743,7 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
               </Card>
 
               <Action
-                title={isFob ? 'Continue to payment' : 'Review quotation request'}
+                title={isFob ? (cartMode ? 'Review order' : 'Continue to payment') : 'Review quotation request'}
                 icon="arrow-right"
                 disabled={isBusy || cartMutationPending || cartQuery.isLoading || countriesQuery.isLoading || incotermsQuery.isLoading || (countryId !== null && portsQuery.isLoading)}
                 onPress={continueFromDelivery}
@@ -803,14 +752,15 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
             </>
           ) : null}
 
-          {step === 2 && isFob ? (
+          {step === 2 && isFob && !cartMode ? (
             <>
               <Card style={{ padding: 16, marginBottom: 13 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
                   <Feather name="credit-card" size={16} color={colors.accent} />
                   <Text style={{ color: colors.foreground, fontSize: 14, fontWeight: '800' }}>Payment method</Text>
                 </View>
-                <Text style={{ color: colors.mutedForeground, fontSize: 11, lineHeight: 16, marginTop: 5, marginBottom: 12 }}>Choose the method you intend to use for this trade. No payment is taken in this app.</Text>
+                <Text style={{ color: colors.mutedForeground, fontSize: 11, lineHeight: 16, marginTop: 5 }}>Choose the method you intend to use for this trade. No payment is taken in this app.</Text>
+                <Text style={{ color: colors.mutedForeground, fontSize: 11, lineHeight: 16, marginTop: 6, marginBottom: 12 }}>OG Exports will send the Proforma Invoice and payment instructions after the final quotation.</Text>
                 {paymentMethodsQuery.isLoading ? <LoadingCard label="Loading available payment methods…" lines={2} /> : null}
                 {paymentMethodsQuery.isError ? <ErrorState message="Payment methods could not be loaded." error={paymentMethodsQuery.error} onRetry={() => void paymentMethodsQuery.refetch()} /> : null}
                 {paymentMethodsQuery.isSuccess && paymentMethods.length === 0 ? <EmptyState title="No payment methods available" body="Contact OG Exports before placing an order." icon="credit-card" /> : null}
@@ -857,51 +807,6 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
                 ) : null}
               </Card>
 
-              {token ? <Card style={{ padding: 16, marginBottom: 13 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
-                  <Feather name="home" size={16} color={colors.accent} />
-                  <Text style={{ color: colors.foreground, fontSize: 14, fontWeight: '800' }}>OG Exports receiving account</Text>
-                </View>
-                <Text style={{ color: colors.mutedForeground, fontSize: 11, lineHeight: 16, marginTop: 5, marginBottom: 12 }}>Choose the active company account for your order. You can copy its details from Trade Finance later.</Text>
-                {bankAccountsQuery.isLoading ? <LoadingCard label="Loading verified company accounts…" lines={3} /> : null}
-                {bankAccountsQuery.isError ? <ErrorState message="Company bank accounts could not be loaded." error={bankAccountsQuery.error} onRetry={() => void bankAccountsQuery.refetch()} /> : null}
-                {bankAccountsQuery.isSuccess && bankAccounts.length === 0 ? <EmptyState title="No receiving account available" body="Contact OG Exports before placing this order." icon="credit-card" /> : null}
-                {bankAccounts.map((account, index) => {
-                  const id = first(account, ['id'], String(index));
-                  const selected = first(selectedBank ?? {}, ['id']) === id;
-                  const accountNumber = first(account, ['iban', 'account_number']);
-                  return (
-                    <SelectableCard
-                      key={id}
-                      testID={`buyer-checkout-bank-account-${id}`}
-                      selected={selected}
-                       onPress={() => { setSelectedBankId(id); setTermsAccepted(false); setError(''); }}
-                    >
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
-                        <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: selected ? colors.accent : colors.mutedForeground, alignItems: 'center', justifyContent: 'center' }}>
-                          {selected ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accentSurface }} /> : null}
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={{ color: colors.foreground, fontSize: 12, fontWeight: '800' }}>{first(account, ['bank_name', 'bankName'], 'OG Exports')}</Text>
-                          <Text style={{ color: colors.mutedForeground, fontSize: 10, marginTop: 3 }}>{first(account, ['account_title', 'account_name', 'accountTitle'], 'Company account')} · {first(account, ['currency'], 'USD')}</Text>
-                        </View>
-                        {isDefaultAccount(account.is_default) ? <Text style={{ color: colors.accentText, fontSize: 9, fontWeight: '800' }}>RECOMMENDED</Text> : null}
-                      </View>
-                      {accountNumber ? <Text selectable style={{ color: colors.foreground, fontSize: 10, fontWeight: '600', marginTop: 9, marginLeft: 27 }}>IBAN / account: {accountNumber}</Text> : null}
-                      {first(account, ['swift_code', 'swift']) ? <Text selectable style={{ color: colors.mutedForeground, fontSize: 10, marginTop: 4, marginLeft: 27 }}>SWIFT: {first(account, ['swift_code', 'swift'])}</Text> : null}
-                    </SelectableCard>
-                  );
-                })}
-              </Card> : (
-                <Card style={{ padding: 15, marginBottom: 13 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
-                    <Feather name="lock" size={15} color={colors.accent} />
-                    <Text style={{ color: colors.foreground, fontSize: 13, fontWeight: '800' }}>Secure receiving account</Text>
-                  </View>
-                  <Text style={{ color: colors.mutedForeground, fontSize: 11, lineHeight: 16, marginTop: 7 }}>Company bank details are shown after sign-in. You can finish reviewing your order now; sign-in is only requested when you place it.</Text>
-                </Card>
-              )}
-
               {hasUnpricedItems ? (
                 <Card style={{ padding: 13, marginBottom: 12, borderColor: colors.accent }}>
                   <Text style={{ color: colors.foreground, fontSize: 11, lineHeight: 17 }}>An FOB order cannot be placed until every product has a confirmed price. Go back and select another delivery term to request a quotation.</Text>
@@ -909,7 +814,7 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
               ) : null}
               <View style={{ flexDirection: 'row', gap: 9 }}>
                 <View style={{ flex: 1 }}><Action title="Back" icon="arrow-left" secondary onPress={() => { setError(''); setStep(1); }} testID="buyer-checkout-back-delivery" /></View>
-                <View style={{ flex: 1 }}><Action title="Review order" icon="arrow-right" disabled={isBusy || cartMutationPending || paymentMethodsQuery.isLoading || (token && bankAccountsQuery.isLoading) || paymentMethods.length === 0 || (token && bankAccounts.length === 0) || hasUnpricedItems} onPress={continueFromPayment} testID="buyer-checkout-review-order" /></View>
+                <View style={{ flex: 1 }}><Action title="Review order" icon="arrow-right" disabled={isBusy || cartMutationPending || paymentMethodsQuery.isLoading || paymentMethods.length === 0 || hasUnpricedItems} onPress={continueFromPayment} testID="buyer-checkout-review-order" /></View>
               </View>
             </>
           ) : null}
@@ -932,8 +837,15 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
                   <SummaryRow label="Destination" value={first(selectedCountry ?? {}, ['name'])} />
                   <SummaryRow label="Port" value={first(selectedPort ?? {}, ['name'])} />
                   <SummaryRow label="Delivery term" value={incoterm} />
-                  <SummaryRow label="Payment term" value={paymentTerm || '—'} />
+                  <SummaryRow label="Payment term" value={paymentTerm} />
                   <SummaryRow label="Required by" value={formatBuyerDeliveryDateLabel(deliveryDate)} />
+                </View>
+                <View style={{ borderTopWidth: 1, borderTopColor: colors.border, marginTop: 13, paddingTop: 4 }}>
+                  <SummaryRow
+                    label="Estimated total"
+                    value={hasUnpricedItems || subtotal <= 0 ? 'Price by quotation' : formatFobPrice(subtotal, cartCurrency)}
+                  />
+                  <SummaryRow label="Freight / insurance" value="Quoted separately" />
                 </View>
                 {notes.trim() ? <Text style={{ color: colors.mutedForeground, fontSize: 11, lineHeight: 17, marginTop: 12 }}>Your notes: {notes.trim()}</Text> : null}
               </Card>
@@ -944,20 +856,20 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
             </>
           ) : null}
 
-          {step === 3 && isFob ? (
+          {step === (cartMode ? 2 : 3) && isFob ? (
             <>
               <Card style={{ padding: 16, marginBottom: 12 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 3 }}>
                   <Feather name="clipboard" size={16} color={colors.accent} />
                   <Text style={{ color: colors.foreground, fontSize: 15, fontWeight: '800' }}>Review & confirm order</Text>
                 </View>
-                <Text style={{ color: colors.mutedForeground, fontSize: 10, lineHeight: 15, marginBottom: 9 }}>Verify every item, delivery choice, and payment detail before placing the trade order.</Text>
+                <Text style={{ color: colors.mutedForeground, fontSize: 10, lineHeight: 15, marginBottom: 9 }}>Verify every item, delivery choice, and payment term before placing the trade order.</Text>
                 <Text style={{ color: colors.mutedForeground, fontSize: 10, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.5 }}>Order items</Text>
                 {cartItems.map((item, index) => {
                   const product = record(item.product);
                   const quantity = amount(item, ['qty']) ?? 0;
                   const unitPrice = amount(item, ['unit_price']) ?? 0;
-                  const unit = buyerProductUnitOfMeasure(item);
+                  const unit = first(item, ['unit_of_measure'], first(product, ['unit_of_measure'], 'MT'));
                   const productName = first(product, ['name'], first(item, ['product_name'], 'Export product'));
                   return (
                     <View key={first(item, ['id'], String(index))} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10, marginTop: 11, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.glassEdge }}>
@@ -1003,20 +915,21 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
                 <SummaryRow label="Country" value={first(selectedCountry ?? {}, ['name'])} />
                 <SummaryRow label="Port" value={first(selectedPort ?? {}, ['name'])} />
                 <SummaryRow label="Delivery term" value={incoterm} />
-                <SummaryRow label="Payment term" value={paymentTerm || '—'} />
+                <SummaryRow label="Payment term" value={paymentTerm} />
                 <SummaryRow label="Required by" value={formatBuyerDeliveryDateLabel(deliveryDate)} />
               </Card>
 
-              <Card style={{ padding: 16, marginBottom: 12 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Feather name="credit-card" size={15} color={colors.accent} />
-                  <Text style={{ color: colors.foreground, fontSize: 13, fontWeight: '800' }}>Payment details</Text>
-                </View>
-                <SummaryRow label="Method" value={first(selectedMethod ?? {}, ['label'])} />
-                <SummaryRow label="OG Exports bank" value={token ? first(selectedBank ?? {}, ['bank_name', 'bankName']) : 'Shown after sign-in'} />
-                <SummaryRow label="IBAN / account" value={token ? first(selectedBank ?? {}, ['iban', 'account_number']) : 'Shown after sign-in'} />
-                {methodFields.map(field => paymentFieldValues[field]?.trim() ? <SummaryRow key={field} label={field} value={paymentFieldValues[field].trim()} /> : null)}
-              </Card>
+              {!cartMode ? (
+                <Card style={{ padding: 16, marginBottom: 12 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Feather name="credit-card" size={15} color={colors.accent} />
+                    <Text style={{ color: colors.foreground, fontSize: 13, fontWeight: '800' }}>Payment details</Text>
+                  </View>
+                  <SummaryRow label="Method" value={first(selectedMethod ?? {}, ['label'])} />
+                  {methodFields.map(field => paymentFieldValues[field]?.trim() ? <SummaryRow key={field} label={field} value={paymentFieldValues[field].trim()} /> : null)}
+                  <Text style={{ color: colors.mutedForeground, fontSize: 10, lineHeight: 15, marginTop: 10 }}>OG Exports will send the Proforma Invoice and payment instructions after the final quotation.</Text>
+                </Card>
+              ) : null}
 
               {notes.trim() ? (
                 <Card style={{ padding: 14, marginBottom: 12 }}>
@@ -1032,11 +945,7 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
                   <Feather name="check-circle" size={14} color={colors.statusSuccess} />
-                  <Text style={{ color: colors.mutedForeground, flex: 1, fontSize: 10, lineHeight: 15 }}>Proforma Invoice within 24 hours</Text>
-                </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
-                  <Feather name="check-circle" size={14} color={colors.statusSuccess} />
-                  <Text style={{ color: colors.mutedForeground, flex: 1, fontSize: 10, lineHeight: 15 }}>Payment details are confirmed with OG Exports</Text>
+                  <Text style={{ color: colors.mutedForeground, flex: 1, fontSize: 10, lineHeight: 15 }}>OG Exports will send the Proforma Invoice and payment instructions after the final quotation.</Text>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
                   <Feather name="check-circle" size={14} color={colors.statusSuccess} />
@@ -1058,7 +967,7 @@ export function BuyerCheckoutFlow({ cartMode = false }: { cartMode?: boolean }) 
               </Pressable>
 
               <View style={{ flexDirection: 'row', gap: 9 }}>
-                <View style={{ flex: 1 }}><Action title="Back" icon="arrow-left" secondary disabled={isBusy} onPress={() => { setError(''); setStep(2); }} testID="buyer-checkout-back-payment" /></View>
+                <View style={{ flex: 1 }}><Action title="Back" icon="arrow-left" secondary disabled={isBusy} onPress={() => { setError(''); setStep(cartMode ? 1 : 2); }} testID={cartMode ? 'buyer-checkout-back-delivery' : 'buyer-checkout-back-payment'} /></View>
                 <View style={{ flex: 1 }}><Action title="Place order" icon="check" loading={placeOrder.isPending} disabled={isBusy || cartMutationPending || !termsAccepted} onPress={() => void submitOrder()} testID="buyer-checkout-submit-order" /></View>
               </View>
             </>

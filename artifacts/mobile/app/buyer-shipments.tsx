@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Animated, LayoutAnimation, Platform, Pressable, UIManager, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { getGetBuyerShipmentsQueryKey, useGetBuyerShipments } from '@workspace/api-client-react';
@@ -7,45 +7,16 @@ import { BuyerAuthGate } from '@/components/BuyerAuthGate';
 import { Action, Card, EmptyState, ErrorState, Field, LoadingCard, Screen, Status } from '@/components/InvestorUI';
 import { BuyerShipmentDocuments } from '@/components/BuyerShipmentDocuments';
 import { BuyerShipmentTimeline } from '@/components/BuyerShipmentTimeline';
-import { BuyerEstimatedSchedule } from '@/components/BuyerEstimatedSchedule';
 import { LocalizedText as Text } from '@/components/LocalizedText';
 import { useAuth } from '@/context/AuthContext';
 import { useColors } from '@/hooks/useColors';
 import { rowsFromResponse } from '@/lib/buyer-data';
 import { isShipmentInTransit, mapBuyerShipment, shipmentSearchText } from '@/lib/buyer-shipment-data';
-import { MOTION, MotionProgress, MotionReveal, useMotion } from '@/lib/motion';
 
 type ShipmentFilter = 'all' | 'active' | 'in-transit' | 'delivered';
 
-function ShipmentChevron({ expanded }: { expanded: boolean }) {
-  const colors = useColors();
-  const { reduceMotion } = useMotion();
-  const rotation = React.useRef(new Animated.Value(expanded ? 1 : 0)).current;
-  React.useEffect(() => {
-    if (reduceMotion) {
-      rotation.setValue(expanded ? 1 : 0);
-      return;
-    }
-    const animation = Animated.timing(rotation, {
-      toValue: expanded ? 1 : 0,
-      duration: MOTION.micro,
-      useNativeDriver: true,
-      isInteraction: false,
-    });
-    animation.start();
-    return () => animation.stop();
-  }, [expanded, reduceMotion, rotation]);
-  const rotate = rotation.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] });
-  return (
-    <Animated.View style={{ transform: [{ rotate }] }}>
-      <Feather name="chevron-down" size={17} color={colors.mutedForeground} />
-    </Animated.View>
-  );
-}
-
 export default function BuyerShipments() {
   const colors = useColors();
-  const { reduceMotion } = useMotion();
   const { token } = useAuth();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<ShipmentFilter>('all');
@@ -54,17 +25,6 @@ export default function BuyerShipments() {
   const query = useGetBuyerShipments({ per_page: 100 }, {
     query: { queryKey: getGetBuyerShipmentsQueryKey({ per_page: 100 }), enabled: !!token, staleTime: 20_000 },
   });
-
-  React.useEffect(() => {
-    if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
-  }, []);
-
-  function toggleShipment(id: string, isExpanded: boolean) {
-    if (!reduceMotion && Platform.OS !== 'web') {
-      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    }
-    setExpanded(isExpanded ? null : id);
-  }
   const shipments = useMemo(
     () => rowsFromResponse(query.data).map(mapBuyerShipment),
     [query.data],
@@ -168,13 +128,8 @@ export default function BuyerShipments() {
                   accessibilityRole="button"
                   accessibilityLabel={`${isExpanded ? 'Collapse' : 'Expand'} shipment ${shipment.container}`}
                   accessibilityState={{ expanded: isExpanded }}
-                  onPress={() => toggleShipment(id, isExpanded)}
-                  android_ripple={reduceMotion ? undefined : { color: colors.secondary }}
-                  style={({ pressed }) => ({
-                    padding: 14,
-                    opacity: pressed ? 0.9 : 1,
-                    transform: [{ scale: pressed && !reduceMotion ? MOTION.pressScale : 1 }],
-                  })}
+                  onPress={() => setExpanded(isExpanded ? null : id)}
+                  style={({ pressed }) => ({ padding: 14, opacity: pressed ? 0.87 : 1 })}
                 >
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                     <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: colors.secondary, justifyContent: 'center', alignItems: 'center' }}>
@@ -189,7 +144,7 @@ export default function BuyerShipments() {
                       </Text>
                     </View>
                     <Status value={shipment.statusLabel} />
-                    <ShipmentChevron expanded={isExpanded} />
+                    <Feather name={isExpanded ? 'chevron-up' : 'chevron-down'} size={17} color={colors.mutedForeground} />
                   </View>
                   <Text numberOfLines={2} style={{ color: colors.foreground, fontSize: 11, fontWeight: '700', marginTop: 11 }}>{shipment.product}</Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8 }}>
@@ -198,21 +153,16 @@ export default function BuyerShipments() {
                       {shipment.origin}  →  {shipment.destination}
                     </Text>
                   </View>
-                  <View style={{ marginTop: 11 }}>
-                    <MotionProgress
-                      value={shipment.progress}
-                      height={5}
-                      color={shipment.statusLabel === 'Delivered' ? colors.statusSuccess : colors.primary}
-                      trackColor={colors.border}
-                      style={{ width: '100%' }}
-                      accessibilityLabel="Shipment progress"
-                    />
+                  <View style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Text style={{ color: colors.mutedForeground, fontSize: 9 }}>ETD {shipment.etd}</Text>
+                    <View style={{ height: 5, flex: 1, borderRadius: 4, overflow: 'hidden', backgroundColor: colors.border }}>
+                      <View style={{ height: '100%', width: `${shipment.progress}%`, borderRadius: 4, backgroundColor: shipment.statusLabel === 'Delivered' ? colors.statusSuccess : colors.primary }} />
+                    </View>
+                    <Text style={{ color: colors.mutedForeground, fontSize: 9 }}>ETA {shipment.eta}</Text>
                   </View>
-                  <BuyerEstimatedSchedule etd={shipment.etd} eta={shipment.eta} compact />
                 </Pressable>
 
                 {isExpanded ? (
-                  <MotionReveal variant="slide-up">
                   <View style={{ paddingHorizontal: 14, paddingBottom: 14, borderTopWidth: 1, borderTopColor: colors.border }}>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 12 }}>
                       {[
@@ -222,6 +172,8 @@ export default function BuyerShipments() {
                         ['Vessel', shipment.vessel],
                         ['Origin port', shipment.origin],
                         ['Destination port', shipment.destination],
+                        ['ETD', shipment.etd],
+                        ['ETA', shipment.eta],
                         ...(shipment.trackingNumber ? [['Tracking number', shipment.trackingNumber]] : []),
                       ].map(([label, value]) => (
                         <View key={label} style={{ width: '48%', minHeight: 56, padding: 9, borderRadius: 11, backgroundColor: colors.secondary }}>
@@ -253,7 +205,6 @@ export default function BuyerShipments() {
                       </Pressable>
                     ) : null}
                   </View>
-                  </MotionReveal>
                 ) : null}
               </Card>
             );

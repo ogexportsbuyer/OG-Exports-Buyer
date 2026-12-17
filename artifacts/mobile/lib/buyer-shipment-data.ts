@@ -74,6 +74,8 @@ const BUYER_SHIPMENT_DETAIL_FIELDS: Array<[keyof BuyerShipmentView, string]> = [
   ['vessel', 'Vessel'],
   ['origin', 'Origin port'],
   ['destination', 'Destination port'],
+  ['etd', 'Estimated departure'],
+  ['eta', 'Estimated arrival'],
 ];
 
 export const SHIPMENT_TIMELINE_STEPS = [
@@ -160,25 +162,6 @@ export function formatShipmentDate(value: string): string {
     : new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return formatAppDate(date, { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
-const ETD_FIELDS = ['etd', 'estimated_etd', 'estimated_departure', 'estimated_departure_date', 'departure_date'];
-const ETA_FIELDS = ['eta', 'estimated_eta', 'estimated_arrival', 'estimated_arrival_date', 'estimated_delivery', 'estimated_delivery_date'];
-
-export function buyerEstimatedSchedule(primary: unknown, fallback?: unknown): { etd: string; eta: string } {
-  const primaryRecord = asRecord(primary);
-  const fallbackRecord = asRecord(fallback);
-  const nestedShipment = asRecord(primaryRecord.shipment);
-  const nestedOrder = asRecord(primaryRecord.order);
-  const firstShipment = asRecord(list(primaryRecord.shipments)[0]);
-  const sources = [primaryRecord, nestedShipment, firstShipment, nestedOrder, fallbackRecord];
-  const findDate = (keys: string[]) => sources.map(source => fieldText(source, keys)).find(Boolean) ?? '';
-  const rawEtd = findDate(ETD_FIELDS);
-  const rawEta = findDate(ETA_FIELDS);
-  return {
-    etd: rawEtd ? formatShipmentDate(rawEtd) : '',
-    eta: rawEta ? formatShipmentDate(rawEta) : '',
-  };
 }
 
 export function formatShipmentTimestamp(value: string): string {
@@ -349,7 +332,6 @@ export function mapBuyerShipment(value: unknown): BuyerShipmentView {
     shipment,
     ['destination', 'destination_port', 'port_of_discharge', 'destinationPort'],
   ) || fieldText(order, ['destination_port', 'destination', 'port_of_discharge', 'destinationPort'], '—');
-  const schedule = buyerEstimatedSchedule(shipment, order);
 
   return {
     id: fieldText(shipment, ['id']),
@@ -363,8 +345,8 @@ export function mapBuyerShipment(value: unknown): BuyerShipmentView {
     vessel: fieldText(shipment, ['vessel', 'vessel_name', 'vesselName', 'ship_name'], '—'),
     origin: fieldText(shipment, ['origin', 'origin_port', 'port_of_loading', 'originPort'], '—'),
     destination,
-    etd: schedule.etd || '—',
-    eta: schedule.eta || '—',
+    etd: formatShipmentDate(fieldText(shipment, ['etd', 'estimated_departure', 'estimated_departure_date', 'departure_date'])),
+    eta: formatShipmentDate(fieldText(shipment, ['eta', 'estimated_arrival', 'estimated_arrival_date', 'estimated_delivery', 'estimated_delivery_date'])),
     statusRaw,
     statusLabel: shipmentStatusLabel(statusRaw),
     progress: shipmentProgress(statusRaw, currentMilestone, milestones.length),

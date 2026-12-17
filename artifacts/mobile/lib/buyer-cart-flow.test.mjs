@@ -76,12 +76,12 @@ test('delivery date input formats digits and accepts only real future calendar d
   assert.equal(isFutureBuyerDeliveryDate('18/05/2028', now), false);
 });
 
-test('order notes retain buyer instructions and selected payment details', () => {
+test('order notes retain buyer instructions and selected payment-method fields only', () => {
   assert.equal(
-    buildBuyerOrderNotes('Handle as fragile', 'Pay to Bank A · IBAN XX00', ['Issuing bank: Example Bank']),
-    'Handle as fragile\n\nPay to Bank A · IBAN XX00\nIssuing bank: Example Bank',
+    buildBuyerOrderNotes('Handle as fragile', ['Issuing bank: Example Bank']),
+    'Handle as fragile\n\nIssuing bank: Example Bank',
   );
-  assert.equal(buildBuyerOrderNotes('  ', '', []), '');
+  assert.equal(buildBuyerOrderNotes('  ', []), '');
 });
 
 test('checkout notes retain the selected commercial payment term', () => {

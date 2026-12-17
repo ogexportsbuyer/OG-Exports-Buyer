@@ -17,7 +17,9 @@ export default function BuyerMessages() {
 
   return <SupportMessages
     buyerMode
-    initialMode="options"
-    onOpenChat={() => router.push('/buyer-live-chat' as never)}
+    onBack={() => {
+      if (router.canGoBack()) router.back();
+      else router.replace('/(buyer-tabs)/buyer-home');
+    }}
   />;
 }

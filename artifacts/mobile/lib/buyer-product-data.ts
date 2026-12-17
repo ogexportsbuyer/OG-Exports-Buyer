@@ -25,37 +25,6 @@ function firstText(row: Record<string, unknown>, keys: string[]): string {
   return '';
 }
 
-function isFreshProduceProduct(product: Record<string, unknown>): boolean {
-  const categoryValue = product.category;
-  const category = typeof categoryValue === 'string'
-    ? categoryValue
-    : firstText(objectValue(categoryValue), ['name', 'title']);
-  const categoryLabel = firstText(product, ['category_name', 'categoryName']);
-  const subcategoryValue = product.subcategory ?? product.sub_category ?? product.subCategory;
-  const subcategory = typeof subcategoryValue === 'string'
-    ? subcategoryValue
-    : firstText(objectValue(subcategoryValue), ['name', 'title']);
-  const categoryPath = `${category} ${categoryLabel} ${subcategory}`.toLowerCase();
-
-  return /\bfresh\s+(?:produce|fruits?|vegetables?|herbs?|tubers?|roots?|spices?)\b/.test(categoryPath);
-}
-
-export function buyerProductMinimumOrderLabel(product: Json): string {
-  const productRecord = objectValue(product);
-  if (isFreshProduceProduct(productRecord)) return '1 × 40ft reefer';
-
-  const minimumOrder = firstText(productRecord, ['moq', 'min_order']);
-  const container = /^(\d+)\s*[x×*]\s*(20|40)\s*ft\s*container\b([\s\S]*)$/i.exec(minimumOrder);
-  if (!container) return minimumOrder;
-
-  const suffix = container[3]
-    .replace(/\s*\([^)]*\bMT\b[^)]*\)/gi, '')
-    .replace(/\s*(?:~|approx\.?\s*)?\d+(?:[.,]\d+)?\s*MT\b/gi, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return `${container[1]} × ${container[2]}ft container${suffix ? ` ${suffix}` : ''}`;
-}
-
 export function resolveBuyerProductImageUrl(imagePath: string, apiOrigin: string): string {
   const candidate = imagePath.trim();
   if (!candidate) return '';
@@ -122,9 +91,19 @@ export function buyerCartPaymentTerms(items: Json[]): BuyerCartPaymentTerms[] {
   });
 }
 
-export function buyerCartCommonPaymentTerms(products: BuyerCartPaymentTerms[]): string[] {
+export function buyerCartSharedPaymentTerms(products: BuyerCartPaymentTerms[]): string[] {
   if (!products.length) return [];
-  return products[0].terms.filter(term => products.every(product => product.terms.includes(term)));
+  const otherProducts = products.slice(1);
+  const seen = new Set<string>();
+
+  return products[0].terms.filter((term) => {
+    const normalized = term.trim().toLowerCase();
+    if (!normalized || seen.has(normalized)) return false;
+    seen.add(normalized);
+    return otherProducts.every(product =>
+      product.terms.some(candidate => candidate.trim().toLowerCase() === normalized),
+    );
+  });
 }
 
 function productMediaPath(value: unknown): string {

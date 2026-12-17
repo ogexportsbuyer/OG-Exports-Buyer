@@ -72,10 +72,26 @@ const products = [
 ];
 
 test('the uploaded taxonomy is available with nested subcategories', () => {
-  assert.equal(BUYER_PRODUCT_CATEGORY_TREE.length, 10);
+  assert.equal(BUYER_PRODUCT_CATEGORY_TREE.length, 12);
+  assert.deepEqual(BUYER_PRODUCT_CATEGORY_TREE.map(item => item.name), [
+    'Grains & Cereals',
+    'Fresh Fruits & Vegetables',
+    'Oilseeds, Seeds & Pulses',
+    'Spices & Herbs',
+    'Processed & Packaged Foods',
+    'Textile, Garments & Apparel',
+    'Animal Feed & Agricultural Products',
+    'Meat, Poultry & Seafood',
+    'Salt, Minerals & Natural Products',
+    'Leather Products & Footwear',
+    'Sports Goods & Surgical Instruments',
+    'Home, Construction & Industrial Products',
+  ]);
   assert.equal(BUYER_PRODUCT_CATEGORY_TREE.find(item => item.name === 'Grains & Cereals').subcategories.includes('Maize / Corn'), true);
-  assert.equal(BUYER_PRODUCT_CATEGORY_TREE.find(item => item.name === 'Agricultural Inputs').subcategories.includes('Organic Fertilizers'), true);
+  assert.equal(BUYER_PRODUCT_CATEGORY_TREE.find(item => item.name === 'Animal Feed & Agricultural Products').subcategories.includes('Organic Fertilizers'), true);
   assert.deepEqual(filtersFromBuyerCategoryRoute('Rice'), { category: 'Grains & Cereals', subcategory: 'Rice' });
+  assert.deepEqual(filtersFromBuyerCategoryRoute('Fresh Produce'), { category: 'Fresh Fruits & Vegetables', subcategory: '' });
+  assert.deepEqual(filtersFromBuyerCategoryRoute('Natural & Woven Products'), { category: 'Home, Construction & Industrial Products', subcategory: '' });
 });
 
 test('catalogue categories merge without duplicating aliases from the backend', () => {
@@ -86,17 +102,8 @@ test('catalogue categories merge without duplicating aliases from the backend', 
     { name: 'New Catalogue Category' },
   ]);
   assert.equal(tree.filter(item => item.name === 'Grains & Cereals').length, 1);
-  assert.equal(tree.filter(item => item.name === 'Fresh Produce').length, 1);
+  assert.equal(tree.filter(item => item.name === 'Fresh Fruits & Vegetables').length, 1);
   assert.equal(tree.filter(item => item.name === 'New Catalogue Category').length, 1);
-});
-
-test('product filters retain categories when the categories endpoint is unavailable', () => {
-  const tree = mergeBuyerProductCategories([], [
-    { category: { name: 'Fresh Produce' } },
-    { category: { name: 'App Only Category' } },
-  ]);
-  assert.equal(tree.some(item => item.name === 'Fresh Produce'), true);
-  assert.equal(tree.some(item => item.name === 'App Only Category'), true);
 });
 
 test('category and subcategory filters match the live catalogue naming variants', () => {
@@ -108,7 +115,7 @@ test('category and subcategory filters match the live catalogue naming variants'
   assert.deepEqual(filterBuyerProducts(products, seeds).map(product => product.name), ['Sesame Seeds']);
 });
 
-test('homepage category rows prioritize Fresh, Grains, and Seeds while limiting real products', () => {
+test('homepage category rows use the export order and limit products from the live catalogue', () => {
   const catalogue = [
     ...products,
     { id: 4, name: 'Premium Long Grain Rice', category: { name: 'Rice' }, fob: '1420' },
@@ -125,16 +132,61 @@ test('homepage category rows prioritize Fresh, Grains, and Seeds while limiting 
     { name: 'Empty Catalogue Category' },
   ]);
 
-  assert.deepEqual(sections.map(section => section.name), ['Fresh Produce', 'Grains & Cereals', 'Seeds & Oilseeds']);
-  assert.deepEqual(sections[0].products.map(product => product.name), ['Fresh Kinnow']);
-  assert.deepEqual(sections[1].products.map(product => product.name), ['Premium Basmati Rice', 'Yellow Maize (Corn)']);
+  assert.deepEqual(sections.map(section => section.name), ['Grains & Cereals', 'Fresh Fruits & Vegetables', 'Oilseeds, Seeds & Pulses']);
+  assert.deepEqual(sections[0].products.map(product => product.name), ['Premium Basmati Rice', 'Yellow Maize (Corn)']);
+  assert.deepEqual(sections[1].products.map(product => product.name), ['Fresh Kinnow']);
   assert.deepEqual(sections[2].products.map(product => product.name), ['Sesame Seeds', 'Black Sesame Seeds']);
   assert.ok(sections.every(section => section.products.length <= 2));
   assert.deepEqual(buyerHomeCategories(catalogue, [
     { name: 'Grains' },
     { name: 'Seeds & Oilseeds' },
     { name: 'Fresh Produce' },
-  ]).map(category => buyerHomeCategoryLabel(category.name)), ['Fresh', 'Grains', 'Seeds & Oilseeds']);
+  ]).map(category => buyerHomeCategoryLabel(category.name)), [
+    'Grains & Cereals',
+    'Fresh Fruits & Vegetables',
+    'Oilseeds, Seeds & Pulses',
+  ]);
+});
+
+test('homepage categories resolve backend IDs and product categories omitted from category rows', () => {
+  const catalogue = [
+    { id: 1, name: '1121 Basmati Rice', category_id: 71 },
+    { id: 2, name: 'Fresh Mangoes', category: { name: 'Fresh Produce' } },
+    { id: 3, name: 'Cumin Seeds', category: { name: 'Spices, Herbs & Condiments' } },
+  ];
+  const apiCategories = [{ id: 71, name: 'Rice' }];
+  const sections = buyerHomeCategoryProducts(catalogue, apiCategories, 3);
+
+  assert.deepEqual(sections.map(section => section.name), [
+    'Grains & Cereals',
+    'Fresh Fruits & Vegetables',
+    'Spices & Herbs',
+  ]);
+  assert.deepEqual(sections.map(section => section.products.map(product => product.name)), [
+    ['1121 Basmati Rice'],
+    ['Fresh Mangoes'],
+    ['Cumin Seeds'],
+  ]);
+});
+
+test('unclassified live products are inferred into one best-matching export category', () => {
+  const catalogue = [
+    { id: 1, name: 'Premium Basmati Rice' },
+    { id: 2, name: 'Kinnow Oranges' },
+    { id: 3, name: 'Whole Cumin Seeds' },
+  ];
+  const sections = buyerHomeCategoryProducts(catalogue, [], 3);
+
+  assert.deepEqual(sections.map(section => section.name), [
+    'Grains & Cereals',
+    'Fresh Fruits & Vegetables',
+    'Spices & Herbs',
+  ]);
+  assert.deepEqual(sections.map(section => section.products.map(product => product.name)), [
+    ['Premium Basmati Rice'],
+    ['Kinnow Oranges'],
+    ['Whole Cumin Seeds'],
+  ]);
 });
 
 test('homepage main products are featured only and do not repeat in category rows', () => {
@@ -157,7 +209,7 @@ test('homepage main products are featured only and do not repeat in category row
   assert.deepEqual(mainProducts.map(product => product.name), ['Premium Basmati Rice', 'Sesame Seeds']);
   assert.ok(sectionProducts.every(product => !mainProductKeys.has(buyerHomeProductKey(product))));
   assert.equal(new Set(sectionProducts.map(buyerHomeProductKey)).size, sectionProducts.length);
-  assert.deepEqual(sections.map(section => section.name), ['Fresh Produce', 'Grains & Cereals']);
+  assert.deepEqual(sections.map(section => section.name), ['Grains & Cereals', 'Fresh Fruits & Vegetables']);
 });
 
 test('homepage category image representatives avoid repeating main and category-row products', () => {

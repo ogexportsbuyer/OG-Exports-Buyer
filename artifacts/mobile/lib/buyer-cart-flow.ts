@@ -118,9 +118,8 @@ export function buildBuyerCheckoutNotes(
 
 export function buildBuyerOrderNotes(
   notes: string,
-  bankDetails: string,
   paymentDetails: string[],
 ): string {
-  const paymentLines = [bankDetails.trim(), ...paymentDetails.map(value => value.trim())].filter(Boolean);
+  const paymentLines = paymentDetails.map(value => value.trim()).filter(Boolean);
   return [notes.trim(), paymentLines.join('\n')].filter(Boolean).join('\n\n');
 }

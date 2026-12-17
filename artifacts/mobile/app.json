@@ -3,14 +3,14 @@
     "name": "OG Buyer",
     "slug": "og-buyer",
     "owner": "og-exports-buyer",
-    "version": "6.6.14",
+    "version": "6.6.15",
     "orientation": "portrait",
     "icon": "./assets/images/og-buyer-launcher-icon.png",
     "scheme": "mobile",
     "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "com.ogexports.buyer",
-      "version": "6.6.14",
+      "version": "6.6.15",
       "buildNumber": "12",
       "supportsTablet": false,
       "icon": "./assets/images/og-buyer-launcher-icon.png"
@@ -78,7 +78,13 @@
           "resizeMode": "contain"
         }
       ],
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
+        }
+      ],
       "expo-asset"
     ],
     "extra": {

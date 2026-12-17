@@ -6,7 +6,6 @@ import { Card, EmptyState, ErrorState, Field, LoadingCard, Screen, Status } from
 import { BuyerAuthGate } from '@/components/BuyerAuthGate';
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
-import { BuyerEstimatedSchedule } from '@/components/BuyerEstimatedSchedule';
 import {
   useGetBuyerOrders,
   useGetBuyerRfqs,
@@ -18,7 +17,6 @@ import {
 import { amount, first, record } from '@/lib/data';
 import { displayOrderNumber, rowsFromResponse } from '@/lib/buyer-data';
 import { formatAppNumber } from '@/lib/strings';
-import { buyerEstimatedSchedule } from '@/lib/buyer-shipment-data';
 
 function money(value: number): string {
   return `USD ${formatAppNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -64,6 +62,7 @@ export default function BuyerOrders() {
     <Screen
       title="Orders"
       subtitle="Track orders, requests, and quotations"
+      safeAreaTop
       refreshable
       action={<Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/buyer-rfq', params: { mode: 'new' } })} style={{ minHeight: 38, paddingHorizontal: 11, borderRadius: 11, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.primaryForeground, fontSize: 10, fontWeight: '800' }}>New RFQ</Text></Pressable>}
     >
@@ -180,7 +179,6 @@ export default function BuyerOrders() {
         }
 
         const total = amount(row, ['total_value_usd', 'total_value']);
-        const schedule = buyerEstimatedSchedule(row);
         return (
           <Pressable
             key={id}
@@ -199,7 +197,6 @@ export default function BuyerOrders() {
                 </View>
                 <Status value={first(row, ['status'], 'Pending')} />
               </View>
-                <BuyerEstimatedSchedule etd={schedule.etd} eta={schedule.eta} compact />
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border }}>
                 <Text style={{ color: colors.mutedForeground, fontSize: 11 }}>
                   {first(row, ['placed_at', 'created_at'], 'Order date pending').slice(0, 10)}

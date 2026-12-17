@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, View } from 'react-native';
 import { Redirect, router, useSegments } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   getGetBuyerDashboardQueryKey,
   getGetSharedNotificationsQueryKey,
@@ -10,14 +11,12 @@ import {
 } from '@workspace/api-client-react';
 import { BuyerAuthGate } from '@/components/BuyerAuthGate';
 import { BuyerOrdersByStatusCard, BuyerSpendTrendCard } from '@/components/BuyerDashboardCharts';
-import { BuyerEstimatedSchedule } from '@/components/BuyerEstimatedSchedule';
+import { BrandMark } from '@/components/BrandMark';
 import { Action, Card, EmptyState, ErrorState, LoadingCard, Screen, Status } from '@/components/InvestorUI';
-import { MOTION, MotionProgress, MotionReveal, MotionValueText, useMotion } from '@/lib/motion';
 import { LocalizedText as Text } from '@/components/LocalizedText';
 import { useAuth } from '@/context/AuthContext';
 import { useColors } from '@/hooks/useColors';
 import { amount, first, list, money, record } from '@/lib/data';
-import { buyerEstimatedSchedule } from '@/lib/buyer-shipment-data';
 import {
   buyerDashboardAlertTime,
   buyerDashboardErrorMessage,
@@ -68,7 +67,7 @@ function navigateTo(route: string) {
 }
 
 export default function BuyerOverview() {
-  const segments = useSegments() as readonly string[];
+  const segments = useSegments() as string[];
   const isDashboardTab = segments[0] === '(buyer-tabs)' && segments[1] === 'dashboard';
   if (!isDashboardTab) return <Redirect href="/(buyer-tabs)/dashboard" />;
   return <BuyerOverviewContent />;
@@ -76,7 +75,6 @@ export default function BuyerOverview() {
 
 function BuyerOverviewContent() {
   const colors = useColors();
-  const { reduceMotion } = useMotion();
   const { token } = useAuth();
   const query = useGetBuyerDashboard({
     query: {
@@ -103,17 +101,9 @@ function BuyerOverviewContent() {
   const tradeValueSummary = record(dashboard.trade_value_summary);
   const currencyCode = first(dashboard, ['display_currency'], 'USD');
   const tradeCurrency = first(tradeValueSummary, ['currency'], 'USD');
-  const formatTradeCurrency = React.useCallback(
-    (value: number) => money(value, tradeCurrency, { preserveSource: true }),
-    [tradeCurrency],
-  );
-  const formatDiscountPercentage = React.useCallback((value: number) => `${value.toFixed(2)}%`, []);
   const totalPurchaseValue = amount(tradeValueSummary, ['total_purchase_value_usd']);
   const completedTradeValue = amount(tradeValueSummary, ['completed_trade_value_usd']);
   const processingTradeValue = amount(tradeValueSummary, ['processing_trade_value_usd']);
-  const discountSavings = amount(tradeValueSummary, ['discount_savings_usd']);
-  const discountSavingsPercentage = amount(tradeValueSummary, ['discount_savings_percentage']);
-  const displayDiscountPercentage = discountSavingsPercentage ?? (discountSavings === 0 ? 0 : null);
   const orderStatuses = list(dashboard.orders_by_status);
   const upcoming = list(dashboard.upcoming_shipments);
   const activity = list(dashboard.recent_activity);
@@ -169,91 +159,71 @@ function BuyerOverviewContent() {
       {query.isError ? <ErrorState message={buyerDashboardErrorMessage(query.error)} error={query.error} onRetry={() => void query.refetch()} /> : null}
       {query.isSuccess ? (
         <>
-          <Text style={{ color: colors.foreground, fontSize: 15, fontWeight: '800', marginBottom: 9, marginTop: 4 }}>Purchase overview</Text>
-          <Card testID="buyer-dashboard-purchase-overview" style={{ padding: 15, marginBottom: 7, backgroundColor: colors.primary, borderColor: colors.primary }}>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
-              <View style={{ flex: 1 }}>
-                <Text style={{ color: 'rgba(255,255,255,0.74)', fontSize: 9, fontWeight: '800', letterSpacing: 0.7 }}>TOTAL PURCHASE VALUE</Text>
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.primaryForeground, fontSize: 24, fontWeight: '800', marginTop: 5 }}>
-                  {totalPurchaseValue === null ? '—' : (
-                    <MotionValueText
-                      value={totalPurchaseValue}
-                      formatValue={formatTradeCurrency}
-                      accessibilityLabel={formatTradeCurrency(totalPurchaseValue)}
-                    />
-                  )}
-                </Text>
-                <Text style={{ color: 'rgba(255,255,255,0.72)', fontSize: 9, marginTop: 3 }}>Across non-cancelled orders</Text>
-              </View>
-              <View style={{ width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' }}>
-                <Feather name="briefcase" size={17} color={colors.accentSurface} />
-              </View>
-            </View>
+          <View
+            testID="buyer-dashboard-purchase-overview"
+            style={{
+              overflow: 'hidden',
+              borderRadius: 24,
+              marginBottom: 17,
+              borderWidth: 1,
+              borderColor: 'rgba(255,255,255,0.2)',
+              shadowColor: colors.shadowColor,
+              shadowOffset: { width: 0, height: 10 },
+              shadowOpacity: 0.16,
+              shadowRadius: 18,
+              elevation: 5,
+            }}
+          >
+            <LinearGradient
+              colors={[colors.balanceCardStart, colors.balanceCardEnd]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{ paddingHorizontal: 18, paddingTop: 17, paddingBottom: 16 }}
+            >
+              <View pointerEvents="none" style={{ position: 'absolute', width: 220, height: 220, borderRadius: 110, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', right: -96, top: -145 }} />
+              <View pointerEvents="none" style={{ position: 'absolute', width: 142, height: 142, borderRadius: 71, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', right: -55, top: -105 }} />
 
-            <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
-              <View style={{ flex: 1, minWidth: 0, padding: 10, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                  <Feather name="check-circle" size={12} color={colors.accentSurface} />
-                  <Text style={{ color: 'rgba(255,255,255,0.76)', fontSize: 9, fontWeight: '700' }}>Completed</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
+                <BrandMark width={76} onBackground="dark" />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: colors.balanceCardText, fontSize: 14, fontWeight: '800' }}>OG Exports</Text>
+                  <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 10, marginTop: 2 }}>Purchase overview</Text>
                 </View>
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.primaryForeground, fontSize: 13, fontWeight: '800', marginTop: 5 }}>
-                  {completedTradeValue === null ? '—' : (
-                    <MotionValueText
-                      value={completedTradeValue}
-                      formatValue={formatTradeCurrency}
-                      accessibilityLabel={formatTradeCurrency(completedTradeValue)}
-                    />
-                  )}
-                </Text>
-              </View>
-              <View style={{ flex: 1, minWidth: 0, padding: 10, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                  <Feather name="clock" size={12} color={colors.accentSurface} />
-                  <Text style={{ color: 'rgba(255,255,255,0.76)', fontSize: 9, fontWeight: '700' }}>In processing</Text>
+                <View style={{ width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' }}>
+                  <Feather name="briefcase" size={17} color={colors.accentSurface} />
                 </View>
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.primaryForeground, fontSize: 13, fontWeight: '800', marginTop: 5 }}>
-                  {processingTradeValue === null ? '—' : (
-                    <MotionValueText
-                      value={processingTradeValue}
-                      formatValue={formatTradeCurrency}
-                      accessibilityLabel={formatTradeCurrency(processingTradeValue)}
-                    />
-                  )}
-                </Text>
               </View>
-            </View>
 
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.16)', marginTop: 12, paddingTop: 11 }}>
-              <Feather name="tag" size={14} color={colors.accentSurface} />
-              <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.primaryForeground, fontSize: 10, fontWeight: '800' }}>Discount saved</Text>
-                <Text style={{ color: 'rgba(255,255,255,0.68)', fontSize: 9, marginTop: 1 }}>Compared with product-card FOB price</Text>
-              </View>
-              <View style={{ alignItems: 'flex-end', flexShrink: 0, maxWidth: 132 }}>
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.accentSurface, fontSize: 13, fontWeight: '800' }}>
-                  {displayDiscountPercentage === null ? '—' : (
-                    <MotionValueText
-                      value={displayDiscountPercentage}
-                      formatValue={formatDiscountPercentage}
-                      accessibilityLabel={formatDiscountPercentage(displayDiscountPercentage)}
-                    />
-                  )}
+              <View style={{ alignItems: 'center', marginTop: 18, marginBottom: 15 }}>
+                <Text style={{ color: 'rgba(255,255,255,0.76)', fontSize: 9, fontWeight: '800', letterSpacing: 1.05 }}>TOTAL PURCHASE VALUE</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.balanceCardText, fontSize: 30, fontWeight: '800', marginTop: 5, maxWidth: '100%' }}>
+                  {totalPurchaseValue === null ? '—' : money(totalPurchaseValue, tradeCurrency, { preserveSource: true })}
                 </Text>
-                <Text style={{ color: 'rgba(255,255,255,0.76)', fontSize: 9, fontWeight: '700', marginTop: 2 }}>
-                  {discountSavings === null ? '—' : (
-                    <MotionValueText
-                      value={discountSavings}
-                      formatValue={formatTradeCurrency}
-                      accessibilityLabel={formatTradeCurrency(discountSavings)}
-                    />
-                  )}
-                </Text>
+                <Text style={{ color: 'rgba(255,255,255,0.68)', fontSize: 10, marginTop: 3 }}>Across non-cancelled orders</Text>
               </View>
-            </View>
-          </Card>
-          <Text style={{ color: colors.mutedForeground, fontSize: 9, lineHeight: 14, marginBottom: 12 }}>
-            Discounts compare confirmed order prices with saved product-card FOB prices; cancelled orders are excluded.
-          </Text>
+
+              <View style={{ flexDirection: 'row', gap: 9 }}>
+                <View style={{ flex: 1, minWidth: 0, padding: 11, borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.11)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.13)' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Feather name="check-circle" size={12} color={colors.accentSurface} />
+                    <Text style={{ color: 'rgba(255,255,255,0.76)', fontSize: 10, fontWeight: '700' }}>Completed</Text>
+                  </View>
+                  <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.balanceCardText, fontSize: 14, fontWeight: '800', marginTop: 7 }}>
+                    {completedTradeValue === null ? '—' : money(completedTradeValue, tradeCurrency, { preserveSource: true })}
+                  </Text>
+                </View>
+                <View style={{ flex: 1, minWidth: 0, padding: 11, borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.11)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.13)' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Feather name="clock" size={12} color={colors.accentSurface} />
+                    <Text style={{ color: 'rgba(255,255,255,0.76)', fontSize: 10, fontWeight: '700' }}>In processing</Text>
+                  </View>
+                  <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.balanceCardText, fontSize: 14, fontWeight: '800', marginTop: 7 }}>
+                    {processingTradeValue === null ? '—' : money(processingTradeValue, tradeCurrency, { preserveSource: true })}
+                  </Text>
+                </View>
+              </View>
+            </LinearGradient>
+          </View>
 
           <Text style={{ color: colors.foreground, fontSize: 15, fontWeight: '800', marginBottom: 9 }}>Order snapshot</Text>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 7, marginBottom: 12 }}>
@@ -396,7 +366,6 @@ function BuyerOverviewContent() {
           </View>
           {upcoming.length ? upcoming.slice(0, 3).map((shipment, index) => {
             const progress = amount(shipment, ['pct']);
-            const schedule = buyerEstimatedSchedule(shipment);
             return (
               <Pressable key={first(shipment, ['ref'], String(index))} accessibilityRole="button" onPress={() => router.push('/buyer-shipments')}>
                 <Card style={{ padding: 13, marginBottom: 9 }}>
@@ -412,20 +381,15 @@ function BuyerOverviewContent() {
                   </Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8, marginTop: 7 }}>
                     <Text style={{ color: colors.mutedForeground, fontSize: 10 }}>Qty: {first(shipment, ['qty'], '—')}</Text>
+                    <Text style={{ color: colors.mutedForeground, fontSize: 10 }}>ETA: {first(shipment, ['eta'], '—')}</Text>
                     <Text style={{ color: colors.mutedForeground, fontSize: 10 }}>Vessel: {first(shipment, ['vessel'], '—')}</Text>
                   </View>
-                  <BuyerEstimatedSchedule etd={schedule.etd} eta={schedule.eta} compact />
                   {progress === null ? (
                     <Text style={{ color: colors.mutedForeground, fontSize: 9, marginTop: 9 }}>Shipment progress unavailable.</Text>
                   ) : (
-                    <MotionProgress
-                      value={progress}
-                      height={5}
-                      color={colors.primary}
-                      trackColor={colors.secondary}
-                      style={{ marginTop: 10 }}
-                      accessibilityLabel="Shipment progress"
-                    />
+                    <View style={{ height: 5, borderRadius: 4, overflow: 'hidden', backgroundColor: colors.secondary, marginTop: 10 }}>
+                      <View style={{ height: '100%', width: `${Math.min(100, Math.max(0, progress))}%`, borderRadius: 4, backgroundColor: colors.primary }} />
+                    </View>
                   )}
                 </Card>
               </Pressable>
@@ -449,15 +413,7 @@ function BuyerOverviewContent() {
               </Card>
             ) : null}
             {unreadNotifications.map((item, index) => (
-              <MotionReveal
-                key={first(item, ['id'], String(index))}
-                delay={Math.min(index * MOTION.revealStagger, MOTION.staggerCap)}
-              >
-              <Pressable
-                accessibilityRole="button"
-                android_ripple={reduceMotion ? undefined : { color: colors.secondary }}
-                onPress={() => router.push('/buyer-notifications')}
-              >
+              <Pressable key={first(item, ['id'], String(index))} accessibilityRole="button" onPress={() => router.push('/buyer-notifications')}>
                 <Card style={{ padding: 12, marginBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   <View style={{ width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.secondary }}>
                     <Feather name="bell" size={14} color={colors.primary} />
@@ -470,7 +426,6 @@ function BuyerOverviewContent() {
                   <Feather name="chevron-right" size={14} color={colors.mutedForeground} />
                 </Card>
               </Pressable>
-              </MotionReveal>
             ))}
           </> : null}
 

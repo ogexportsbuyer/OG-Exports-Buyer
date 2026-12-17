@@ -9,7 +9,6 @@ import { BuyerProductImage } from '@/components/BuyerProductImage';
 import { useColors } from '@/hooks/useColors';
 import { first, record } from '@/lib/data';
 import { categoryName, displayPrice, rowsFromResponse } from '@/lib/buyer-data';
-import { buyerProductMinimumOrderLabel } from '@/lib/buyer-product-data';
 import {
   buyerHomeCategories,
   buyerHomeCategoryLabel,
@@ -22,7 +21,7 @@ type Product = ReturnType<typeof rowsFromResponse>[number];
 
 type Props = {
   products: Product[];
-  categories: string[];
+  categories: Product[];
   selectedOrigin: string;
   onSelectOrigin: (origin: string) => void;
   onBrowse: (searchTerm?: string) => void;
@@ -223,7 +222,7 @@ export default function BuyerHomeCatalog({
     () => ['Global', ...Array.from(new Set(products.map(product => first(product, ['origin'])).filter(Boolean)))],
     [products],
   );
-  const apiCategories = useMemo(() => categories.map(name => ({ name })), [categories]);
+  const apiCategories = categories;
   const filteredProducts = selectedOrigin === 'Global'
     ? products
     : products.filter(product => first(product, ['origin']) === selectedOrigin);
@@ -487,7 +486,7 @@ function HomeProductCard({ product, index, width, layout = 'grid', testID, onBro
   const image = first(product, ['image_url', 'imageUrl']);
   const name = first(product, ['name'], 'Export product');
   const origin = first(product, ['origin'], 'Origin not specified');
-  const minimumOrder = buyerProductMinimumOrderLabel(product);
+  const minimumOrder = first(product, ['moq', 'min_order']);
   const imageHeight = Math.min(190, Math.round(width * 1.02));
   const imageWidth = Math.min(138, Math.max(102, Math.round(width * 0.33)));
 

@@ -20,18 +20,13 @@ test('partial and empty API data stays explicit rather than becoming invented me
   assert.match(screen, /totalPurchaseValue === null \? '—'/);
   assert.match(screen, /completedTradeValue === null \? '—'/);
   assert.match(screen, /processingTradeValue === null \? '—'/);
-  assert.match(screen, /discountSavings === null \? '—'/);
-  assert.match(screen, /displayDiscountPercentage = discountSavingsPercentage \?\? \(discountSavings === 0 \? 0 : null\)/);
-  assert.match(screen, /discount_savings_percentage/);
-  assert.match(screen, /Discounts compare confirmed order prices with saved product-card FOB prices/);
   assert.match(screen, /completion === null \? '—'/);
   assert.match(screen, /Profile completion is not available yet/);
   assert.match(screen, /Trust score is not available yet/);
   assert.match(screen, /Shipment progress unavailable/);
   assert.match(screen, /No upcoming deliveries/);
   assert.match(screen, /No active alerts/);
-  assert.match(charts, /value={total}/);
-  assert.match(charts, /money\(total, currency, \{ preserveSource: true \}\)/);
+  assert.match(charts, /rows\.length \? total : '—'/);
   assert.match(charts, /Status details are not available/);
 });
 
@@ -79,15 +74,26 @@ test('dashboard prioritizes purchase value and preserves the recent activity pre
   assert.doesNotMatch(screen, /heroActions/);
 });
 
-test('discount percentage is shown above the saved dollar amount', () => {
-  const rowStart = screen.indexOf('Discount saved');
-  const rowEnd = screen.indexOf('Order snapshot', rowStart);
-  const discountRow = screen.slice(rowStart, rowEnd);
+test('purchase overview is a branded green hero with clear purchase totals', () => {
+  const heroStart = screen.indexOf('buyer-dashboard-purchase-overview');
+  const heroEnd = screen.indexOf('Order snapshot', heroStart);
+  const hero = screen.slice(heroStart, heroEnd);
 
-  assert.ok(rowStart >= 0 && rowEnd > rowStart);
-  assert.ok(discountRow.indexOf('displayDiscountPercentage') < discountRow.indexOf('discountSavings'));
-  assert.match(discountRow, /formatDiscountPercentage\(displayDiscountPercentage\)/);
-  assert.match(discountRow, /formatTradeCurrency\(discountSavings\)/);
+  assert.ok(heroStart >= 0 && heroEnd > heroStart);
+  assert.match(hero, /<LinearGradient/);
+  assert.match(hero, /<BrandMark width=\{76\} onBackground="dark" \/>/);
+  assert.match(hero, /TOTAL PURCHASE VALUE/);
+  assert.match(hero, /Completed/);
+  assert.match(hero, /In processing/);
+});
+
+test('purchase overview keeps order balances without a discount area', () => {
+  const purchaseOverview = screen.slice(screen.indexOf('Purchase overview'), screen.indexOf('Order snapshot'));
+
+  assert.match(purchaseOverview, /Completed/);
+  assert.match(purchaseOverview, /In processing/);
+  assert.doesNotMatch(purchaseOverview, /Discount saved|discount_savings|discountSavings|Compared with product-card FOB price/);
+  assert.doesNotMatch(screen, /Discounts compare confirmed order prices with saved product-card FOB prices/);
 });
 
 test('dashboard opens with a professional localized heading and no profile hero card', () => {
@@ -104,8 +110,6 @@ test('new dashboard headings and purchase explanations have Urdu and Arabic tran
     'TOTAL PURCHASE VALUE',
     'Across non-cancelled orders',
     'In processing',
-    'Discount saved',
-    'Compared with product-card FOB price',
     'Order snapshot',
     'Quick actions',
   ]) {

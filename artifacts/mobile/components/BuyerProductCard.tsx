@@ -8,8 +8,8 @@ import { BuyerProductPrice } from '@/components/BuyerProductPrice';
 import { useColors } from '@/hooks/useColors';
 import { amount, first, type Json } from '@/lib/data';
 import { categoryName } from '@/lib/buyer-data';
-import { buyerProductMinimumOrderLabel, buyerProductSpecs, buyerProductValues } from '@/lib/buyer-product-data';
-import { MOTION, motionHaptic, useMotion } from '@/lib/motion';
+import { buyerProductSpecs, buyerProductValues } from '@/lib/buyer-product-data';
+import { motionHaptic } from '@/lib/motion';
 
 type BuyerProductCardProps = {
   product: Json;
@@ -62,7 +62,6 @@ export function BuyerProductCard({
   onToggleFavorite,
 }: BuyerProductCardProps) {
   const colors = useColors();
-  const { reduceMotion } = useMotion();
   const compact = layout === 'grid';
   const id = first(product, ['id'], 'product');
   const name = first(product, ['name'], 'Export product');
@@ -75,9 +74,7 @@ export function BuyerProductCard({
   const paymentTerms = buyerProductValues(product, 'payment_terms');
   const deliveryTerms = buyerProductValues(product, 'delivery_terms');
   const packaging = buyerProductValues(product, 'packaging_options');
-  const minimumOrder = buyerProductMinimumOrderLabel(product);
-  const status = first(product, ['status']).toLowerCase();
-  const approved = status === 'approved';
+  const minimumOrder = first(product, ['moq', 'min_order']);
   const stock = amount(product, ['stock']);
   const imageHeight = compact ? Math.min(156, Math.round((width ?? 172) * 0.82)) : 190;
 
@@ -99,14 +96,7 @@ export function BuyerProductCard({
           motionHaptic('micro');
           onOpenDetails();
         }}
-        android_ripple={reduceMotion ? undefined : { color: colors.secondary }}
-        style={({ pressed }) => ({
-          opacity: pressed ? 0.94 : 1,
-          transform: [
-            { scale: pressed && !reduceMotion ? MOTION.pressScale : 1 },
-            { translateY: pressed && !reduceMotion ? -1 : 0 },
-          ],
-        })}
+        style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}
       >
         <View style={{ height: imageHeight, overflow: 'hidden', backgroundColor: colors.secondary }}>
           <BuyerProductImage
@@ -119,17 +109,11 @@ export function BuyerProductCard({
           <View style={{ position: 'absolute', top: 12, left: 12 }}>
             <Tag label={category} tone="accent" compact={compact} />
           </View>
-          {approved ? (
-            <View style={{ position: 'absolute', top: 12, right: 12 }}>
-              <Tag label={compact ? 'Approved' : 'OG approved'} tone="green" compact={compact} />
-            </View>
-          ) : null}
           <Pressable
             testID={`buyer-product-favorite-${id}`}
             accessibilityRole="button"
             accessibilityLabel={favorite ? `Remove ${name} from saved products` : `Save ${name}`}
             accessibilityState={{ selected: favorite }}
-            android_ripple={reduceMotion ? undefined : { color: colors.secondary, borderless: true }}
             onPress={(event) => {
               event.stopPropagation();
               onToggleFavorite();
@@ -228,7 +212,6 @@ export function BuyerProductCard({
             testID={`buyer-product-details-${id}`}
             accessibilityRole="button"
             accessibilityLabel={`Open details for ${name}`}
-            android_ripple={reduceMotion ? undefined : { color: colors.secondary }}
             onPress={() => {
               motionHaptic('micro');
               onOpenDetails();
@@ -245,7 +228,6 @@ export function BuyerProductCard({
               borderColor: colors.border,
               backgroundColor: colors.card,
               opacity: pressed ? 0.82 : 1,
-              transform: [{ scale: pressed && !reduceMotion ? MOTION.pressScale : 1 }],
             })}
           >
             <Text style={{ color: colors.foreground, fontSize: compact ? 9 : 11, fontWeight: '700' }}>Details</Text>
@@ -257,7 +239,6 @@ export function BuyerProductCard({
             accessibilityHint={signedIn ? 'Adds this product to your buyer cart.' : 'Saves this product in your guest cart. Sign-in is only needed when submitting your order.'}
             accessibilityState={{ disabled: adding || added, busy: adding }}
             disabled={adding || added}
-            android_ripple={reduceMotion || adding || added ? undefined : { color: colors.accentSurface }}
             onPress={onAddToCart}
             style={({ pressed }) => ({
               minHeight: compact ? 38 : 44,
@@ -269,7 +250,6 @@ export function BuyerProductCard({
               borderRadius: compact ? 11 : 13,
               backgroundColor: colors.buttonBackground,
               opacity: adding || added ? 0.72 : pressed ? 0.86 : 1,
-              transform: [{ scale: pressed && !reduceMotion && !adding && !added ? MOTION.pressScale : 1 }],
             })}
           >
             {adding ? <ActivityIndicator size="small" color={colors.buttonForeground} /> : (

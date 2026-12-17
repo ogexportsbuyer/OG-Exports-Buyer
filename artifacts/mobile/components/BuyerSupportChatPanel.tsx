@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -61,15 +61,9 @@ export type BuyerSupportChatPanelProps = {
   onSend: () => void;
   sendDisabled: boolean;
   sending: boolean;
-  cameraBusy: boolean;
-  onRecordVideo: () => void;
   pendingMedia: BuyerSupportPendingMedia[];
   onRemovePending: (mediaId: string) => void;
   onPickMedia: () => void;
-  recording: boolean;
-  recordingSeconds: number;
-  onStartRecording: () => void;
-  onStopRecording: () => void;
   onPlayAudio: (url: string) => void;
   onSpeakText: (text: string, language: string, messageKey: string) => void;
   speakingMessageKey: string | null;
@@ -108,14 +102,8 @@ export function BuyerSupportChatPanel({
   onSend,
   sendDisabled,
   sending,
-  cameraBusy,
-  onRecordVideo,
   onRemovePending,
   onPickMedia,
-  recording,
-  recordingSeconds,
-  onStartRecording,
-  onStopRecording,
   onPlayAudio,
   onSpeakText,
   speakingMessageKey,
@@ -132,8 +120,7 @@ export function BuyerSupportChatPanel({
 }: BuyerSupportChatPanelProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const [keyboardVisible, setKeyboardVisible] = React.useState(false);
-  const listRef = useRef<FlatList<BuyerSupportMessage>>(null);
+  const [keyboardHeight, setKeyboardHeight] = React.useState(0);
   const pendingMedia = Array.isArray(pendingMediaValue) ? pendingMediaValue : [];
   const pendingCardWidth = 84;
   const [languagePickerOpen, setLanguagePickerOpen] = React.useState(false);
@@ -143,15 +130,12 @@ export function BuyerSupportChatPanel({
   );
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => listRef.current?.scrollToEnd({ animated: false }));
-    return () => cancelAnimationFrame(frame);
-  }, [messages.length]);
-
-  useEffect(() => {
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillChangeFrame' : 'keyboardDidShow';
     const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const show = Keyboard.addListener(showEvent, () => setKeyboardVisible(true));
-    const hide = Keyboard.addListener(hideEvent, () => setKeyboardVisible(false));
+    const show = Keyboard.addListener(showEvent, (event) => {
+      setKeyboardHeight(Math.max(0, event.endCoordinates?.height ?? 0));
+    });
+    const hide = Keyboard.addListener(hideEvent, () => setKeyboardHeight(0));
     return () => {
       show.remove();
       hide.remove();
@@ -424,8 +408,9 @@ export function BuyerSupportChatPanel({
       ) : null}
 
       <FlatList
-        ref={listRef}
-        data={messages}
+        data={messages.slice().reverse()}
+        inverted
+        maintainVisibleContentPosition={{ minIndexForVisible: 0, autoscrollToTopThreshold: 64 }}
         keyExtractor={(item) => item.id}
         renderItem={renderMessage}
         keyboardDismissMode="interactive"
@@ -451,9 +436,10 @@ export function BuyerSupportChatPanel({
             </View>
           )
         }
-        style={styles.list}
+        style={[styles.list, { marginBottom: keyboardHeight }]}
       />
 
+      <KeyboardStickyView style={styles.composerDock}>
       {pendingMedia.length > 0 ? (
         <>
           {pendingMedia.length > 1 ? (
@@ -528,22 +514,21 @@ export function BuyerSupportChatPanel({
         </>
       ) : null}
 
-      <KeyboardStickyView style={styles.composerDock}>
         <View style={[styles.composer, { backgroundColor: 'transparent', borderColor: colors.glassBorder }]}>
-          <View style={[styles.composerContent, { paddingBottom: keyboardVisible ? 0 : Math.max(insets.bottom, 10) }]}>
+          <View style={[styles.composerContent, { paddingBottom: keyboardHeight > 0 ? 0 : Math.max(insets.bottom, 10) }]}>
           <View style={styles.composerActions}>
           <Pressable
             testID="buyer-chat-attach"
             accessibilityRole="button"
             accessibilityLabel="Attach a photo, video or audio file"
-            disabled={sending || recording}
+            disabled={sending}
             onPress={onPickMedia}
             style={({ pressed }) => [
               styles.utilityButton,
               {
                 backgroundColor: colors.card,
                 borderColor: colors.border,
-                opacity: sending || recording ? 0.5 : pressed ? 0.72 : 1,
+                opacity: sending ? 0.5 : pressed ? 0.72 : 1,
               },
             ]}
           >
@@ -556,92 +541,31 @@ export function BuyerSupportChatPanel({
             placeholderTextColor={colors.mutedForeground}
             multiline
             maxLength={4000}
-            editable={!sending && !recording}
             accessibilityLabel="Message to OG Exports support"
             style={[
               styles.input,
               { backgroundColor: colors.input, color: colors.foreground, borderColor: colors.border },
             ]}
           />
-          <Pressable
-            testID="buyer-chat-record-video"
-            accessibilityRole="button"
-            accessibilityLabel={cameraBusy ? 'Opening camera' : 'Record a support video'}
-            accessibilityState={{ disabled: sending || recording || cameraBusy || pendingMedia.length >= MAX_BUYER_CHAT_ATTACHMENTS, busy: cameraBusy }}
-            disabled={sending || recording || cameraBusy || pendingMedia.length >= MAX_BUYER_CHAT_ATTACHMENTS}
-            onPress={onRecordVideo}
-            style={({ pressed }) => [
-              styles.utilityButton,
-              {
-                backgroundColor: colors.card,
-                borderColor: colors.border,
-                opacity: sending || recording || cameraBusy || pendingMedia.length >= MAX_BUYER_CHAT_ATTACHMENTS ? 0.5 : pressed ? 0.72 : 1,
-              },
-            ]}
-          >
-            {cameraBusy
-              ? <ActivityIndicator size="small" color={colors.primary} />
-              : <Feather name="video" size={17} color={colors.primary} />}
-          </Pressable>
-          {recording ? (
+          {draft.trim() || pendingMedia.length > 0 ? (
             <Pressable
-              testID="buyer-chat-stop-recording"
+              testID="buyer-chat-send"
               accessibilityRole="button"
-              accessibilityLabel="Stop voice recording"
-              onPress={onStopRecording}
-              style={[styles.recordButton, { backgroundColor: colors.destructive }]}
+              accessibilityLabel={sending ? 'Sending message' : 'Send message'}
+              accessibilityState={{ disabled: sendDisabled || sending, busy: sending }}
+              disabled={sendDisabled || sending}
+              onPress={onSend}
+              style={({ pressed }) => [
+                styles.sendButton,
+                { backgroundColor: colors.primary, opacity: sendDisabled || sending ? 0.45 : pressed ? 0.78 : 1 },
+              ]}
             >
-              <Feather name="square" size={15} color={colors.destructiveForeground} />
+              {sending ? <ActivityIndicator size="small" color={colors.primaryForeground} /> : <Feather name="send" size={15} color={colors.primaryForeground} />}
+              <Text style={[styles.sendLabel, { color: colors.primaryForeground }]}>{sending ? sendProgressLabel || 'Sending' : 'Send'}</Text>
             </Pressable>
-          ) : (
-            <>
-              <Pressable
-                testID="buyer-chat-start-recording"
-                accessibilityRole="button"
-                accessibilityLabel="Start voice recording"
-                accessibilityState={{ disabled: sending || cameraBusy }}
-                disabled={sending || cameraBusy}
-                onPress={onStartRecording}
-                style={({ pressed }) => [
-                  styles.utilityButton,
-                  {
-                    backgroundColor: colors.card,
-                    borderColor: colors.border,
-                    opacity: sending || cameraBusy ? 0.5 : pressed ? 0.72 : 1,
-                  },
-                ]}
-              >
-                <Feather name="mic" size={17} color={colors.primary} />
-              </Pressable>
-              {draft.trim() || pendingMedia.length > 0 ? (
-                <Pressable
-                  testID="buyer-chat-send"
-                  accessibilityRole="button"
-                  accessibilityLabel={sending ? 'Sending message' : 'Send message'}
-                  accessibilityState={{ disabled: sendDisabled || sending, busy: sending }}
-                  disabled={sendDisabled || sending}
-                  onPress={onSend}
-                  style={({ pressed }) => [
-                    styles.sendButton,
-                    { backgroundColor: colors.primary, opacity: sendDisabled || sending ? 0.45 : pressed ? 0.78 : 1 },
-                  ]}
-                >
-                  {sending ? <ActivityIndicator size="small" color={colors.primaryForeground} /> : <Feather name="send" size={15} color={colors.primaryForeground} />}
-                  <Text style={[styles.sendLabel, { color: colors.primaryForeground }]}>{sending ? sendProgressLabel || 'Sending' : 'Send'}</Text>
-                </Pressable>
-              ) : null}
-            </>
-          )}
+          ) : null}
           </View>
-          {recording ? (
-            <View style={styles.recordingStatus} accessibilityLiveRegion="polite">
-              <View style={[styles.recordingDot, { backgroundColor: colors.destructive }]} />
-              <Text style={[styles.recordingText, { color: colors.mutedForeground }]}>
-                Recording · {formatDuration(recordingSeconds)}
-              </Text>
-              <Text style={[styles.recordingAction, { color: colors.primary }]}>Tap stop when ready</Text>
-            </View>
-          ) : pendingMedia.length > 0 ? (
+          {pendingMedia.length > 0 ? (
             <Text style={[styles.composerFootnote, { color: colors.mutedForeground }]}>
               {pendingMedia.length === 1
                 ? 'Tap Send once to share this attachment.'
@@ -659,7 +583,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, minHeight: 0 },
   list: { flex: 1 },
   composerDock: { width: '100%', zIndex: 2 },
-  listContent: { paddingHorizontal: 12, paddingTop: 8, paddingBottom: 14, flexGrow: 1, justifyContent: 'flex-end' },
+  listContent: { paddingHorizontal: 12, paddingTop: 8, paddingBottom: 14, flexGrow: 1 },
   languageBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   languageLabelGroup: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   languageLabel: { fontSize: 11, fontWeight: '600' },
@@ -736,10 +660,5 @@ const styles = StyleSheet.create({
   input: { flex: 1, minHeight: 42, maxHeight: 104, borderRadius: 15, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 13, paddingTop: 10, paddingBottom: 9, fontSize: 13, lineHeight: 18 },
   sendButton: { minWidth: 74, height: 42, paddingHorizontal: 12, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   sendLabel: { fontSize: 12, fontWeight: '700' },
-  recordButton: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   composerFootnote: { fontSize: 10, marginTop: 7, marginLeft: 46 },
-  recordingStatus: { flexDirection: 'row', alignItems: 'center', marginTop: 8, marginLeft: 46, gap: 6 },
-  recordingDot: { width: 7, height: 7, borderRadius: 4 },
-  recordingText: { fontSize: 10, fontVariant: ['tabular-nums'] },
-  recordingAction: { fontSize: 10, marginLeft: 'auto', fontWeight: '600' },
 });

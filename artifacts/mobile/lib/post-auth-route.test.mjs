@@ -118,6 +118,7 @@ test('uses a safe buyer home fallback for unknown post-auth routes', () => {
 
 test('allows the buyer notifications screen to render its own sign-in gate', () => {
   assert.equal(isBuyerRoutePublicBeforeAuth('buyer-notifications'), true);
+  assert.equal(isBuyerRoutePublicBeforeAuth('buyer-legal'), true);
   assert.equal(isBuyerRoutePublicBeforeAuth('buyer-orders'), false);
   assert.equal(isBuyerRoutePublicBeforeAuth('buyer-checkout'), true);
   assert.equal(isBuyerRoutePublicBeforeAuth('buyer-rfq'), true);
@@ -190,9 +191,6 @@ test('buyer app route allowlist blocks investor screens and permits buyer suppor
   assert.equal(isBuyerAppRoute('(auth)', '/login'), true);
   assert.equal(isBuyerAppRoute('buyer-checkout', '/buyer-checkout'), true);
   assert.equal(isBuyerAppRoute('buyer-cart', '/buyer-cart'), true);
-  assert.equal(isBuyerAppRoute('buyer-live-chat', '/buyer-live-chat'), true);
-  assert.equal(isBuyerRoutePublicBeforeAuth('buyer-live-chat'), false);
-  assert.equal(resolveBuyerPostAuthHref('/buyer-live-chat'), '/buyer-live-chat');
   assert.equal(isBuyerAppRoute('buyer-product', '/buyer-product/42'), true);
   assert.equal(isBuyerAppRoute('account', '/account/notifications'), true);
   assert.equal(isBuyerAppRoute('(tabs)', '/'), false);
@@ -213,14 +211,65 @@ test('buyer app route allowlist blocks investor screens and permits buyer suppor
     '/buyer-shipments',
     '/buyer-documents',
     '/buyer-trade-finance',
+    '/buyer-legal/about',
+    '/buyer-legal/privacy',
+    '/buyer-legal/terms',
   ];
   for (const path of profileRoutes) {
-    const segment = path.slice(1);
+    const segment = path.startsWith('/buyer-legal/') ? 'buyer-legal' : path.slice(1);
     assert.equal(isBuyerAppRoute(segment, path), true, `${path} should stay inside the buyer app`);
-    assert.equal(resolveBuyerPostAuthHref(path), path, `${path} should remain the post-login destination`);
+    if (!path.startsWith('/buyer-legal/')) {
+      assert.equal(resolveBuyerPostAuthHref(path), path, `${path} should remain the post-login destination`);
+    }
   }
   assert.equal(resolveBuyerPostAuthHref('/buyer-overview'), '/(buyer-tabs)/dashboard');
   assert.equal(resolveBuyerPostAuthHref('/(buyer-tabs)/dashboard'), '/(buyer-tabs)/dashboard');
+});
+
+test('Buyer company and legal pages are linked from Profile and accessible before sign-in', () => {
+  const profile = readFileSync(new URL('../app/(buyer-tabs)/buyer-profile.tsx', import.meta.url), 'utf8');
+  const rootLayout = readFileSync(new URL('../app/_layout.tsx', import.meta.url), 'utf8');
+  const legalPage = readFileSync(new URL('../app/buyer-legal/[section].tsx', import.meta.url), 'utf8');
+  const content = readFileSync(new URL('./buyer-company-content.ts', import.meta.url), 'utf8');
+
+  assert.match(profile, /'Company information'/);
+  assert.match(profile, /'About Us', '\/buyer-legal\/about'/);
+  assert.match(profile, /'Privacy Policy', '\/buyer-legal\/privacy'/);
+  assert.match(profile, /'Terms & Conditions', '\/buyer-legal\/terms'/);
+  assert.match(rootLayout, /Stack\.Screen name="buyer-legal\/\[section\]"/);
+  assert.match(legalPage, /buyerLegalReviewNotice/);
+  assert.match(content, /OG Exports \(Private\) Limited/);
+  assert.match(content, /laws of Pakistan/);
+  assert.match(content, /info@ogexports\.co/);
+  assert.match(content, /at least 18 years old/);
+  assert.doesNotMatch(content, /investor|investment|wallet/i);
+});
+
+test('About Us presents all twelve export categories with buyer-facing examples', () => {
+  const content = readFileSync(new URL('./buyer-company-content.ts', import.meta.url), 'utf8');
+  const taxonomy = readFileSync(new URL('./buyer-export-categories.ts', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../app/buyer-legal/[section].tsx', import.meta.url), 'utf8');
+  assert.match(content, /heading: 'What we export'/);
+  assert.match(content, /Our export portfolio spans 12 main categories/);
+  assert.match(page, /testID="buyer-export-categories"/);
+  assert.match(page, /buyerExportCategories\.map/);
+  for (const category of [
+    'Grains & Cereals',
+    'Fresh Fruits & Vegetables',
+    'Oilseeds, Seeds & Pulses',
+    'Spices & Herbs',
+    'Processed & Packaged Foods',
+    'Textile, Garments & Apparel',
+    'Animal Feed & Agricultural Products',
+    'Meat, Poultry & Seafood',
+    'Salt, Minerals & Natural Products',
+    'Leather Products & Footwear',
+    'Sports Goods & Surgical Instruments',
+    'Home, Construction & Industrial Products',
+  ]) {
+    assert.ok(taxonomy.includes(category), `Missing export category: ${category}`);
+  }
+  assert.doesNotMatch(content, /What we trade/);
 });
 
 test('buyer return routes preserve system settings and notification destinations', () => {
@@ -307,4 +356,5 @@ test('buyer Orders is a root-stack destination, not an untriggered tab route', (
   assert.doesNotMatch(tabsLayout, /Tabs\.Screen name="buyer-orders"/);
   assert.match(profile, /\['Orders & quotations', '\/buyer-orders'/);
   assert.match(orders, /returnTo="\/buyer-orders"/);
+  assert.match(orders, /safeAreaTop/);
 });

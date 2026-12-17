@@ -20,7 +20,6 @@ export type PostAuthHref =
   | '/account/security'
   | '/account/settings'
   | '/buyer-notifications'
-  | '/buyer-live-chat'
   | '/(tabs)/opportunities'
   | '/(tabs)/portfolio'
   | '/(tabs)/wallet'
@@ -39,7 +38,6 @@ export type BuyerPostAuthHref =
   | '/(buyer-tabs)/buyer-messages'
   | '/(buyer-tabs)/buyer-profile'
   | '/buyer-notifications'
-  | '/buyer-live-chat'
   | '/buyer-activity'
   | '/buyer-system-settings'
   | '/buyer-profile-details'
@@ -146,7 +144,6 @@ export function resolveBuyerPostAuthHref(returnTo?: string | string[]): BuyerPos
     '/buyer-profile': '/(buyer-tabs)/buyer-profile',
     '/(buyer-tabs)/buyer-profile': '/(buyer-tabs)/buyer-profile',
     '/buyer-notifications': '/buyer-notifications',
-    '/buyer-live-chat': '/buyer-live-chat',
     '/buyer-activity': '/buyer-activity',
     '/buyer-system-settings': '/buyer-system-settings',
     '/buyer-profile-details': '/buyer-profile-details',
@@ -207,7 +204,6 @@ export function isBuyerAppRoute(firstSegment: string, pathname: string): boolean
     'buyer-cart',
     'buyer-checkout',
     'buyer-orders',
-    'buyer-live-chat',
     'buyer-product',
     'buyer-order',
     'buyer-quotation',
@@ -225,6 +221,7 @@ export function isBuyerAppRoute(firstSegment: string, pathname: string): boolean
     'buyer-shipments',
     'buyer-documents',
     'buyer-trade-finance',
+    'buyer-legal',
     'onboarding',
     'forgot-password',
     'lock',
@@ -246,6 +243,7 @@ export function isBuyerRoutePublicBeforeAuth(firstSegment: string): boolean {
     'buyer-checkout',
     'buyer-rfq',
     'buyer-notifications',
+    'buyer-legal',
     'onboarding',
   ]).has(firstSegment);
 }

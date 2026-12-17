@@ -6,19 +6,12 @@ import { router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { BrandMark } from '@/components/BrandMark';
 import { LocalizedText as Text } from '@/components/LocalizedText';
-import { Action, Card, ErrorState, LoadingCard, Screen, Status } from '@/components/InvestorUI';
+import { Action, Card, Screen } from '@/components/InvestorUI';
 import { BuyerAuthGate } from '@/components/BuyerAuthGate';
 import { useAuth } from '@/context/AuthContext';
 import { useColors } from '@/hooks/useColors';
-import {
-  getGetBuyerCompanyQueryKey,
-  useGetBuyerCompany,
-  useInvestorMobileLogout,
-  useRevokeBuyerPushToken,
-} from '@workspace/api-client-react';
-import { first, list, messageOf, record } from '@/lib/data';
-import { summarizeBuyerVerificationSteps } from '@/lib/buyer-verification-summary';
-import { MotionProgress } from '@/lib/motion';
+import { useInvestorMobileLogout, useRevokeBuyerPushToken } from '@workspace/api-client-react';
+import { first, messageOf, record } from '@/lib/data';
 import { buyerPushEnabledStorageKey } from '@/lib/buyer-push-settings';
 import { buyerPushTokenSecureStoreKey } from '@/lib/push-token-key';
 
@@ -57,6 +50,14 @@ const accountSections = [
       ['Shipment tracking', '/buyer-shipments', 'truck'],
       ['Trade documents', '/buyer-documents', 'file-text'],
       ['Trade finance', '/buyer-trade-finance', 'credit-card'],
+    ],
+  },
+  {
+    title: 'Company information',
+    links: [
+      ['About Us', '/buyer-legal/about', 'info'],
+      ['Privacy Policy', '/buyer-legal/privacy', 'shield'],
+      ['Terms & Conditions', '/buyer-legal/terms', 'file-text'],
     ],
   },
 ] as const;
@@ -151,29 +152,12 @@ export default function BuyerProfile() {
   const { token, user, signOut } = useAuth();
   const logout = useInvestorMobileLogout();
   const revokePushToken = useRevokeBuyerPushToken();
-  const userId = first(record(user), ['id']);
-  const companyQuery = useGetBuyerCompany({
-    query: { queryKey: [...getGetBuyerCompanyQueryKey(), userId], enabled: !!token, staleTime: 30_000 },
-  });
   const [error, setError] = useState('');
+  const userId = first(record(user), ['id']);
   const profile = record(record(user).profile);
   const displayName = first(record(user), ['name', 'fullName'], 'Buyer account');
-  const companyPayload = record(record(companyQuery.data).data);
-  const companyDetails = record(companyPayload.company);
-  const company = first(companyDetails, ['company_name']) || first(profile, ['companyName', 'company_name']);
+  const company = first(profile, ['companyName', 'company_name']);
   const email = first(record(user), ['email']);
-  const verificationSteps = list(record(companyPayload.kyc).steps);
-  const verificationSummary = summarizeBuyerVerificationSteps(verificationSteps);
-  const verificationStatus = first(record(record(companyPayload.kyc).application), ['status'], 'Not started');
-  const uploadProgress = verificationSummary.requiredCount > 0
-    ? Math.round(verificationSummary.uploadedCount / verificationSummary.requiredCount * 100)
-    : 0;
-  const needsCompanyDetails = !first(companyDetails, ['company_name']);
-  const verificationActionTitle = needsCompanyDetails
-    ? 'Add company details'
-    : verificationSummary.nextRequiredLabel
-      ? 'Complete required documents'
-      : 'View verification';
 
   async function handleSignOut() {
     setError('');
@@ -249,74 +233,6 @@ export default function BuyerProfile() {
         </View>
       </Card>
 
-      {companyQuery.isLoading ? <LoadingCard label="Loading company verification…" lines={2} /> : null}
-      {companyQuery.isError ? (
-        <ErrorState
-          message="Company verification could not be loaded."
-          error={companyQuery.error}
-          onRetry={() => void companyQuery.refetch()}
-        />
-      ) : null}
-      {companyQuery.isSuccess ? (
-        <Card testID="buyer-profile-verification-card" style={{ padding: 15, marginBottom: 18 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' }}>
-              <Feather name="shield" size={17} color={colors.primary} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.foreground, fontSize: 14, fontWeight: '800' }}>Company verification</Text>
-              <Text numberOfLines={1} style={{ color: colors.mutedForeground, fontSize: 11, marginTop: 3 }}>
-                {company || 'Add your business details to get started'}
-              </Text>
-            </View>
-            <Status value={verificationStatus} />
-          </View>
-          <View style={{ marginTop: 13 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
-              <Text style={{ color: colors.foreground, fontSize: 11, fontWeight: '700' }}>Required documents</Text>
-              <Text style={{ color: colors.primary, fontSize: 11, fontWeight: '800' }}>
-                {verificationSummary.uploadedCount}/{verificationSummary.requiredCount}
-              </Text>
-            </View>
-            <MotionProgress
-              value={uploadProgress}
-              height={6}
-              color={colors.primary}
-              trackColor={colors.border}
-              accessibilityLabel="Required document upload progress"
-            />
-            {verificationSummary.nextRequiredLabel ? (
-              <View style={{ marginTop: 7 }}>
-                <Text style={{ color: colors.mutedForeground, fontSize: 11, lineHeight: 16 }}>Next required item</Text>
-                <Text style={{ color: colors.foreground, fontSize: 12, fontWeight: '700', lineHeight: 17, marginTop: 2 }}>
-                  {verificationSummary.nextRequiredLabel}
-                </Text>
-              </View>
-            ) : (
-              <Text style={{ color: colors.mutedForeground, fontSize: 11, lineHeight: 16, marginTop: 7 }}>
-                {verificationSummary.requiredCount > 0 && verificationSummary.verifiedCount === verificationSummary.requiredCount
-                  ? 'All required documents are verified.'
-                  : verificationSummary.underReviewCount > 0
-                    ? 'Submitted documents are in compliance review.'
-                    : 'Review your company verification status.'}
-              </Text>
-            )}
-          </View>
-          <View style={{ marginTop: 12 }}>
-            <Action
-              title={verificationActionTitle}
-              icon="arrow-right"
-              secondary
-              onPress={() => router.push({
-                pathname: '/buyer-company',
-                params: { tab: needsCompanyDetails ? 'company' : 'verification' },
-              })}
-              testID="buyer-profile-verification-action"
-            />
-          </View>
-        </Card>
-      ) : null}
-
       {accountSections.map(section => (
         <View key={section.title} style={{ marginBottom: 16 }}>
           <Text style={{ color: colors.mutedForeground, fontSize: 10, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 8, marginLeft: 3 }}>
@@ -328,6 +244,7 @@ export default function BuyerProfile() {
                 {index > 0 ? <View style={{ height: 1, backgroundColor: colors.border, marginHorizontal: 11 }} /> : null}
                 <Pressable
                   accessibilityRole="button"
+                  testID={`buyer-profile-link-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
                   onPress={() => router.push(href)}
                   style={{ minHeight: 54, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', gap: 12 }}
                 >

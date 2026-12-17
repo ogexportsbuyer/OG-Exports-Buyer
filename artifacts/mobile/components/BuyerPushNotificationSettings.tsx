@@ -11,11 +11,9 @@ import { LocalizedText as Text } from '@/components/LocalizedText';
 import { Card } from '@/components/InvestorUI';
 import { useColors } from '@/hooks/useColors';
 import { useBrandedAlert } from '@/components/BrandedAlertProvider';
-import { buyerPushEnabledStorageKey, buyerRemotePushSupported } from '@/lib/buyer-push-settings';
+import { buyerPushEnabledStorageKey } from '@/lib/buyer-push-settings';
 import { buyerPushTokenSecureStoreKey } from '@/lib/push-token-key';
 import { messageOf } from '@/lib/data';
-
-const EXPO_GO_PUSH_MESSAGE = 'Expo Go does not support remote push notifications. Install a development or published Buyer app build to receive them.';
 
 export function BuyerPushNotificationSettings({
   userId,
@@ -32,19 +30,12 @@ export function BuyerPushNotificationSettings({
   const registerPushToken = useRegisterBuyerPushToken({ request: { timeoutMs: 10_000 } });
   const revokePushToken = useRevokeBuyerPushToken({ request: { timeoutMs: 10_000 } });
   const projectId = Constants.easConfig?.projectId ?? Constants.expoConfig?.extra?.eas?.projectId ?? '';
-  const runningInExpoGo = Platform.OS !== 'web' && isRunningInExpoGo();
 
   const refreshStatus = useCallback(async () => {
-    if (runningInExpoGo) {
-      setEnabled(false);
-      setError(EXPO_GO_PUSH_MESSAGE);
-      return;
-    }
     if (!userId) {
       setEnabled(false);
       return;
     }
-    setError('');
     const [savedFlag, savedToken] = await Promise.all([
       AsyncStorage.getItem(buyerPushEnabledStorageKey(userId)).catch(() => null),
       SecureStore.getItemAsync(buyerPushTokenSecureStoreKey(userId)).catch(() => null),
@@ -59,7 +50,7 @@ export function BuyerPushNotificationSettings({
       }
     }
     setEnabled(savedFlag === 'enabled' && Boolean(savedToken) && permitted);
-  }, [runningInExpoGo, userId]);
+  }, [userId]);
 
   useFocusEffect(useCallback(() => {
     void refreshStatus();
@@ -73,8 +64,8 @@ export function BuyerPushNotificationSettings({
       setError('Push notifications can only be enabled on an iPhone or Android device.');
       return;
     }
-    if (!buyerRemotePushSupported(Platform.OS, isRunningInExpoGo())) {
-      setError(EXPO_GO_PUSH_MESSAGE);
+    if (Platform.OS === 'android' && isRunningInExpoGo()) {
+      setError('Android Expo Go does not support remote push. Install a development or published app build first.');
       return;
     }
     if (!projectId) {
@@ -179,7 +170,7 @@ export function BuyerPushNotificationSettings({
 
   return (
     <>
-      {error ? <Text accessibilityRole="alert" style={{ color: runningInExpoGo ? colors.accentText : colors.destructive, fontSize: 12, lineHeight: 18, marginBottom: 9 }}>{error}</Text> : null}
+      {error ? <Text accessibilityRole="alert" style={{ color: colors.destructive, fontSize: 12, lineHeight: 18, marginBottom: 9 }}>{error}</Text> : null}
       <Card style={{ padding: 14, marginBottom: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 13 }}>
           <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' }}>
@@ -195,7 +186,7 @@ export function BuyerPushNotificationSettings({
             testID="buyer-settings-push"
             accessibilityLabel="Device push notifications"
             value={enabled === true}
-            disabled={enabled === null || busy || runningInExpoGo}
+            disabled={enabled === null || busy}
             onValueChange={value => void (value ? enable() : disable())}
             trackColor={{ false: colors.border, true: colors.primary }}
             thumbColor={colors.card}

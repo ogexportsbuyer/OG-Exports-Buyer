@@ -988,20 +988,6 @@ export const additionalLocaleTranslations: Readonly<Record<string, Readonly<Reco
     "es": "Llegada estimada",
     "de": "Voraussichtliche Ankunft"
   },
-  "Estimated departure": {
-    "ru": "Ожидаемое отправление",
-    "zh-CN": "预计出发时间",
-    "fr": "Départ estimé",
-    "es": "Salida estimada",
-    "de": "Voraussichtliche Abfahrt"
-  },
-  "Estimated shipment dates": {
-    "ru": "Ожидаемые даты отправления",
-    "zh-CN": "预计发货日期",
-    "fr": "Dates d’expédition estimées",
-    "es": "Fechas estimadas de envío",
-    "de": "Voraussichtliche Versanddaten"
-  },
   "Expected trade cycle": {
     "ru": "Ожидаемый торговый цикл",
     "zh-CN": "预期交易周期",
@@ -5629,6 +5615,41 @@ export const additionalLocaleTranslations: Readonly<Record<string, Readonly<Reco
     "es": "Política de privacidad",
     "de": "Datenschutzrichtlinie"
   },
+  "About Us": {
+    "ru": "О нас",
+    "zh-CN": "关于我们",
+    "fr": "À propos",
+    "es": "Sobre nosotros",
+    "de": "Über uns"
+  },
+  "Company information": {
+    "ru": "Информация о компании",
+    "zh-CN": "公司信息",
+    "fr": "Informations sur l’entreprise",
+    "es": "Información de la empresa",
+    "de": "Unternehmensinformationen"
+  },
+  "Terms & Conditions": {
+    "ru": "Условия использования",
+    "zh-CN": "条款与条件",
+    "fr": "Conditions générales",
+    "es": "Términos y condiciones",
+    "de": "Allgemeine Geschäftsbedingungen"
+  },
+  "Contact OG Exports": {
+    "ru": "Связаться с OG Exports",
+    "zh-CN": "联系 OG Exports",
+    "fr": "Contacter OG Exports",
+    "es": "Contactar con OG Exports",
+    "de": "OG Exports kontaktieren"
+  },
+  "Visit official website": {
+    "ru": "Посетить официальный сайт",
+    "zh-CN": "访问官方网站",
+    "fr": "Visiter le site officiel",
+    "es": "Visitar el sitio web oficial",
+    "de": "Offizielle Website besuchen"
+  },
   "Request a data correction": {
     "ru": "Запросить исправление данных",
     "zh-CN": "请求更正数据",
@@ -6979,27 +7000,6 @@ export const additionalLocaleTranslations: Readonly<Record<string, Readonly<Reco
     "fr": "Support WhatsApp",
     "es": "Soporte por WhatsApp",
     "de": "WhatsApp-Support"
-  },
-  "Live chat": {
-    "ru": "Онлайн-чат",
-    "zh-CN": "在线聊天",
-    "fr": "Chat en direct",
-    "es": "Chat en vivo",
-    "de": "Live-Chat"
-  },
-  "Choose the support option that best fits your needs.": {
-    "ru": "Выберите наиболее подходящий для вас вариант поддержки.",
-    "zh-CN": "请选择最适合您需求的支持方式。",
-    "fr": "Choisissez l'option d'assistance la mieux adaptée à vos besoins.",
-    "es": "Elige la opción de asistencia que mejor se adapte a tus necesidades.",
-    "de": "Wählen Sie die Support-Option, die am besten zu Ihrem Anliegen passt."
-  },
-  "Sign in to message OG Exports support and follow replies.": {
-    "ru": "Войдите, чтобы написать в службу поддержки OG Exports и получать ответы.",
-    "zh-CN": "登录后即可联系 OG Exports 支持团队并查看回复。",
-    "fr": "Connectez-vous pour écrire au support OG Exports et suivre les réponses.",
-    "es": "Inicia sesión para escribir al equipo de soporte de OG Exports y consultar las respuestas.",
-    "de": "Melden Sie sich an, um den OG Exports-Support zu kontaktieren und Antworten zu verfolgen."
   },
   "Chat with OG Exports Support": {
     "ru": "Чат с поддержкой OG Exports",
@@ -8792,20 +8792,6 @@ export const additionalLocaleTranslations: Readonly<Record<string, Readonly<Reco
     "fr": "Fermer les filtres de produits",
     "es": "Cerrar filtros de productos",
     "de": "Produktfilter schließen"
-  },
-  "Close product photos": {
-    "ru": "Закрыть фотографии товара",
-    "zh-CN": "关闭产品图片",
-    "fr": "Fermer les photos du produit",
-    "es": "Cerrar las fotos del producto",
-    "de": "Produktfotos schließen"
-  },
-  "View product photos full screen": {
-    "ru": "Посмотреть фотографии товара на весь экран",
-    "zh-CN": "全屏查看产品图片",
-    "fr": "Afficher les photos du produit en plein écran",
-    "es": "Ver las fotos del producto en pantalla completa",
-    "de": "Produktfotos im Vollbild anzeigen"
   },
   "Close support options": {
     "ru": "Закрыть опции поддержки",
@@ -12503,19 +12489,19 @@ export const additionalLocaleTranslations: Readonly<Record<string, Readonly<Reco
     "es": "Seleccionar embalaje",
     "de": "Verpackung auswählen"
   },
+  "Select payment term": {
+    "ru": "Выберите условие оплаты",
+    "zh-CN": "选择付款条款",
+    "fr": "Sélectionner le terme de paiement",
+    "es": "Seleccionar la condición de pago",
+    "de": "Zahlungsbedingung auswählen"
+  },
   "Select payment terms": {
     "ru": "Выберите условия оплаты",
     "zh-CN": "选择付款条款",
     "fr": "Sélectionner les conditions de paiement",
     "es": "Seleccionar condiciones de pago",
     "de": "Zahlungsbedingungen auswählen"
-  },
-  "Not configured": {
-    "ru": "Не настроено администратором",
-    "zh-CN": "管理员尚未设置",
-    "fr": "Non configuré",
-    "es": "No configurado",
-    "de": "Nicht konfiguriert"
   },
   "selected": {
     "ru": "выбрано",
@@ -14484,12 +14470,12 @@ export const additionalLocaleTranslations: Readonly<Record<string, Readonly<Reco
     "es": "Revisar y confirmar el pedido",
     "de": "Bestellung prüfen und bestätigen"
   },
-  "Verify every item, delivery choice, and payment detail before placing the trade order.": {
-    "ru": "Проверьте товары, доставку и оплату перед оформлением торгового заказа.",
-    "zh-CN": "提交贸易订单前，请核对商品、交付选项和付款详情。",
-    "fr": "Vérifiez les articles, la livraison et le paiement avant de passer la commande.",
-    "es": "Verifica los artículos, la entrega y el pago antes de realizar el pedido.",
-    "de": "Prüfen Sie Artikel, Lieferung und Zahlungsdetails vor der Handelsbestellung."
+  "Verify every item, delivery choice, and payment term before placing the trade order.": {
+    "ru": "Проверьте товары, доставку и условия оплаты перед оформлением торгового заказа.",
+    "zh-CN": "提交贸易订单前，请核对商品、交付选项和付款条款。",
+    "fr": "Vérifiez les articles, la livraison et les conditions de paiement avant de passer la commande.",
+    "es": "Verifica los artículos, la entrega y las condiciones de pago antes de realizar el pedido.",
+    "de": "Prüfen Sie Artikel, Lieferung und Zahlungsbedingungen vor der Handelsbestellung."
   },
   "Order items": {
     "ru": "Товары заказа",
@@ -14526,20 +14512,6 @@ export const additionalLocaleTranslations: Readonly<Record<string, Readonly<Reco
     "es": "Proceso comercial seguro",
     "de": "Sicherer Handelsprozess"
   },
-  "Proforma Invoice within 24 hours": {
-    "ru": "Проформа-счёт в течение 24 часов",
-    "zh-CN": "24小时内提供形式发票",
-    "fr": "Facture pro forma sous 24 heures",
-    "es": "Factura proforma en 24 horas",
-    "de": "Proforma-Rechnung innerhalb von 24 Stunden"
-  },
-  "Payment details are confirmed with OG Exports": {
-    "ru": "Платёжные данные подтверждаются OG Exports",
-    "zh-CN": "付款详情由 OG Exports 确认",
-    "fr": "Les détails de paiement sont confirmés par OG Exports",
-    "es": "OG Exports confirma los detalles de pago",
-    "de": "Zahlungsdetails werden von OG Exports bestätigt"
-  },
   "No payment is collected by placing this order": {
     "ru": "При оформлении заказа оплата не взимается",
     "zh-CN": "提交订单时不会收款",
@@ -14553,6 +14525,13 @@ export const additionalLocaleTranslations: Readonly<Record<string, Readonly<Reco
     "fr": "Aucun paiement n'est effectué dans cette application.",
     "es": "Esta aplicación no procesa pagos.",
     "de": "In dieser App wird keine Zahlung entgegengenommen."
+  },
+  "OG Exports will send the Proforma Invoice and payment instructions after the final quotation.": {
+    "ru": "После утверждения окончательного коммерческого предложения OG Exports отправит проформа-инвойс и инструкции по оплате.",
+    "zh-CN": "最终报价确认后，OG Exports 将发送形式发票和付款说明。",
+    "fr": "OG Exports enverra la facture pro forma et les instructions de paiement après la validation du devis final.",
+    "es": "OG Exports enviará la factura proforma y las instrucciones de pago después de confirmar la cotización final.",
+    "de": "Nach Bestätigung des endgültigen Angebots sendet OG Exports die Proforma-Rechnung und Zahlungsanweisungen."
   },
   "Freight and final adjustments are confirmed separately.": {
     "ru": "Фрахт и окончательные корректировки подтверждаются отдельно.",
@@ -14623,313 +14602,5 @@ export const additionalLocaleTranslations: Readonly<Record<string, Readonly<Reco
     "fr": "Graines et oléagineux",
     "es": "Semillas y oleaginosas",
     "de": "Samen und Ölsaaten"
-  },
-  "Loading company verification…": {
-    "ru": "Загрузка проверки компании…",
-    "zh-CN": "正在加载公司验证…",
-    "fr": "Chargement de la vérification de l’entreprise…",
-    "es": "Cargando la verificación de la empresa…",
-    "de": "Unternehmensprüfung wird geladen…"
-  },
-  "Company verification could not be loaded.": {
-    "ru": "Не удалось загрузить проверку компании.",
-    "zh-CN": "无法加载公司验证信息。",
-    "fr": "Impossible de charger la vérification de l’entreprise.",
-    "es": "No se pudo cargar la verificación de la empresa.",
-    "de": "Die Unternehmensprüfung konnte nicht geladen werden."
-  },
-  "Company verification": {
-    "ru": "Проверка компании",
-    "zh-CN": "公司验证",
-    "fr": "Vérification de l’entreprise",
-    "es": "Verificación de la empresa",
-    "de": "Unternehmensprüfung"
-  },
-  "Required documents": {
-    "ru": "Обязательные документы",
-    "zh-CN": "必需文件",
-    "fr": "Documents requis",
-    "es": "Documentos obligatorios",
-    "de": "Erforderliche Dokumente"
-  },
-  "Next required item": {
-    "ru": "Следующий обязательный документ",
-    "zh-CN": "下一项必需材料",
-    "fr": "Prochain élément requis",
-    "es": "Siguiente requisito",
-    "de": "Nächster erforderlicher Nachweis"
-  },
-  "Required documents uploaded": {
-    "ru": "Загруженные обязательные документы",
-    "zh-CN": "已上传的必需文件",
-    "fr": "Documents requis téléversés",
-    "es": "Documentos obligatorios cargados",
-    "de": "Hochgeladene erforderliche Dokumente"
-  },
-  "Required document": {
-    "ru": "Обязательный документ",
-    "zh-CN": "必需文件",
-    "fr": "Document requis",
-    "es": "Documento obligatorio",
-    "de": "Erforderliches Dokument"
-  },
-  "Required company documents": {
-    "ru": "Обязательные документы компании",
-    "zh-CN": "公司必需文件",
-    "fr": "Documents obligatoires de l’entreprise",
-    "es": "Documentos obligatorios de la empresa",
-    "de": "Erforderliche Unternehmensdokumente"
-  },
-  "Upload the listed records. OG Exports compliance will review each submission.": {
-    "ru": "Загрузите перечисленные документы. Отдел комплаенса OG Exports проверит каждую отправку.",
-    "zh-CN": "请上传所列文件。OG Exports 合规团队会审核每份提交材料。",
-    "fr": "Téléversez les documents indiqués. L’équipe conformité d’OG Exports examinera chaque envoi.",
-    "es": "Sube los documentos indicados. El equipo de cumplimiento de OG Exports revisará cada envío.",
-    "de": "Laden Sie die aufgeführten Unterlagen hoch. Das Compliance-Team von OG Exports prüft jede Einreichung."
-  },
-  "verified": {
-    "ru": "проверено",
-    "zh-CN": "已验证",
-    "fr": "vérifié",
-    "es": "verificado",
-    "de": "verifiziert"
-  },
-  "in review": {
-    "ru": "на проверке",
-    "zh-CN": "审核中",
-    "fr": "en cours d’examen",
-    "es": "en revisión",
-    "de": "in Prüfung"
-  },
-  "need action": {
-    "ru": "требуется действие",
-    "zh-CN": "需要处理",
-    "fr": "action requise",
-    "es": "requiere acción",
-    "de": "Aktion erforderlich"
-  },
-  "Compliance verification": {
-    "ru": "Проверка соответствия",
-    "zh-CN": "合规审核",
-    "fr": "Vérification de conformité",
-    "es": "Verificación de cumplimiento",
-    "de": "Compliance-Prüfung"
-  },
-  "Required": {
-    "ru": "Обязательно",
-    "zh-CN": "必需",
-    "fr": "Requis",
-    "es": "Obligatorio",
-    "de": "Erforderlich"
-  },
-  "Company": {
-    "ru": "Компания",
-    "zh-CN": "公司",
-    "fr": "Entreprise",
-    "es": "Empresa",
-    "de": "Unternehmen"
-  },
-  "Company details": {
-    "ru": "Данные компании",
-    "zh-CN": "公司信息",
-    "fr": "Informations sur l’entreprise",
-    "es": "Datos de la empresa",
-    "de": "Unternehmensdaten"
-  },
-  "Add your registered business information.": {
-    "ru": "Добавьте сведения о зарегистрированной компании.",
-    "zh-CN": "填写已注册企业的信息。",
-    "fr": "Ajoutez les informations de votre entreprise enregistrée.",
-    "es": "Añade los datos de tu empresa registrada.",
-    "de": "Fügen Sie die Angaben zu Ihrem eingetragenen Unternehmen hinzu."
-  },
-  "Submit the four records required for company verification.": {
-    "ru": "Предоставьте четыре документа, необходимых для проверки компании.",
-    "zh-CN": "提交公司验证所需的四份文件。",
-    "fr": "Fournissez les quatre documents requis pour vérifier l’entreprise.",
-    "es": "Presenta los cuatro documentos necesarios para verificar la empresa.",
-    "de": "Reichen Sie die vier für die Unternehmensprüfung erforderlichen Unterlagen ein."
-  },
-  "Company contacts": {
-    "ru": "Контакты компании",
-    "zh-CN": "公司联系人",
-    "fr": "Contacts de l’entreprise",
-    "es": "Contactos de la empresa",
-    "de": "Unternehmenskontakte"
-  },
-  "Optional: add people OG Exports can reach.": {
-    "ru": "Необязательно: добавьте контактных лиц для связи с OG Exports.",
-    "zh-CN": "选填：添加 OG Exports 可以联系的人员。",
-    "fr": "Facultatif : ajoutez des personnes qu’OG Exports peut contacter.",
-    "es": "Opcional: añade personas con las que OG Exports pueda contactar.",
-    "de": "Optional: Fügen Sie Personen hinzu, die OG Exports kontaktieren kann."
-  },
-  "Optional: save terms for future requests.": {
-    "ru": "Необязательно: сохраните условия для будущих запросов.",
-    "zh-CN": "选填：保存条款以便用于以后的请求。",
-    "fr": "Facultatif : enregistrez les conditions pour de futures demandes.",
-    "es": "Opcional: guarda las condiciones para futuras solicitudes.",
-    "de": "Optional: Speichern Sie Bedingungen für zukünftige Anfragen."
-  },
-  "Contacts": {
-    "ru": "Контакты",
-    "zh-CN": "联系人",
-    "fr": "Contacts",
-    "es": "Contactos",
-    "de": "Kontakte"
-  },
-  "Optional": {
-    "ru": "Необязательно",
-    "zh-CN": "选填",
-    "fr": "Facultatif",
-    "es": "Opcional",
-    "de": "Optional"
-  },
-  "Start here": {
-    "ru": "Начните здесь",
-    "zh-CN": "从这里开始",
-    "fr": "Commencez ici",
-    "es": "Empieza aquí",
-    "de": "Hier beginnen"
-  },
-  "Add company details": {
-    "ru": "Добавить данные компании",
-    "zh-CN": "添加公司信息",
-    "fr": "Ajouter les informations de l’entreprise",
-    "es": "Añadir datos de la empresa",
-    "de": "Unternehmensdaten hinzufügen"
-  },
-  "Complete required documents": {
-    "ru": "Загрузить обязательные документы",
-    "zh-CN": "补齐必需文件",
-    "fr": "Fournir les documents requis",
-    "es": "Completar los documentos obligatorios",
-    "de": "Erforderliche Dokumente vervollständigen"
-  },
-  "View verification": {
-    "ru": "Статус проверки",
-    "zh-CN": "查看验证状态",
-    "fr": "Voir la vérification",
-    "es": "Verificación",
-    "de": "Prüfstatus ansehen"
-  },
-  "All required documents are verified.": {
-    "ru": "Все обязательные документы проверены.",
-    "zh-CN": "所有必需文件均已验证。",
-    "fr": "Tous les documents requis sont vérifiés.",
-    "es": "Todos los documentos obligatorios están verificados.",
-    "de": "Alle erforderlichen Dokumente sind verifiziert."
-  },
-  "Submitted documents are in compliance review.": {
-    "ru": "Отправленные документы проверяются отделом комплаенса.",
-    "zh-CN": "已提交的文件正在进行合规审核。",
-    "fr": "Les documents envoyés sont en cours d’examen de conformité.",
-    "es": "Los documentos enviados están en revisión de cumplimiento.",
-    "de": "Die eingereichten Dokumente werden auf Compliance geprüft."
-  },
-  "Review your company verification status.": {
-    "ru": "Проверьте статус проверки компании.",
-    "zh-CN": "查看公司的验证状态。",
-    "fr": "Consultez le statut de vérification de votre entreprise.",
-    "es": "Consulta el estado de verificación de tu empresa.",
-    "de": "Prüfen Sie den Status der Unternehmensprüfung."
-  },
-  "Add your business details to get started": {
-    "ru": "Добавьте данные компании, чтобы начать",
-    "zh-CN": "添加企业信息以开始",
-    "fr": "Ajoutez les informations de votre entreprise pour commencer",
-    "es": "Añade los datos de tu empresa para empezar",
-    "de": "Fügen Sie Ihre Unternehmensdaten hinzu, um zu beginnen"
-  },
-  "Company details saved. Next, upload the four required verification documents.": {
-    "ru": "Данные компании сохранены. Теперь загрузите четыре документа, необходимых для проверки.",
-    "zh-CN": "公司信息已保存。接下来请上传验证所需的四份文件。",
-    "fr": "Les informations de l’entreprise sont enregistrées. Téléversez ensuite les quatre documents requis pour la vérification.",
-    "es": "Se guardaron los datos de la empresa. Ahora sube los cuatro documentos necesarios para la verificación.",
-    "de": "Die Unternehmensdaten wurden gespeichert. Laden Sie als Nächstes die vier erforderlichen Prüfungsunterlagen hoch."
-  },
-  "All required documents are submitted. Company contacts and trade preferences are optional.": {
-    "ru": "Все обязательные документы отправлены. Контакты компании и торговые предпочтения необязательны.",
-    "zh-CN": "所有必需文件均已提交。公司联系人和贸易偏好为选填项。",
-    "fr": "Tous les documents requis sont envoyés. Les contacts de l’entreprise et les préférences commerciales sont facultatifs.",
-    "es": "Ya se enviaron todos los documentos obligatorios. Los contactos de la empresa y las preferencias comerciales son opcionales.",
-    "de": "Alle erforderlichen Dokumente wurden eingereicht. Unternehmenskontakte und Handelseinstellungen sind optional."
-  },
-  "Trade preferences": {
-    "ru": "Торговые предпочтения",
-    "zh-CN": "贸易偏好",
-    "fr": "Préférences commerciales",
-    "es": "Preferencias comerciales",
-    "de": "Handelseinstellungen"
-  },
-  "Required document upload progress": {
-    "ru": "Загрузка обязательных документов",
-    "zh-CN": "必需文件上传进度",
-    "fr": "Progression du téléversement des documents requis",
-    "es": "Progreso de carga de documentos obligatorios",
-    "de": "Fortschritt beim Hochladen erforderlicher Dokumente"
-  },
-  "Shipment progress": {
-    "ru": "Ход доставки",
-    "zh-CN": "货运进度",
-    "fr": "Progression de l’expédition",
-    "es": "Progreso del envío",
-    "de": "Sendungsfortschritt"
-  },
-  "Expo Go does not support remote push notifications. Install a development or published Buyer app build to receive them.": {
-    "ru": "Expo Go не поддерживает удалённые push-уведомления. Установите сборку Buyer для разработки или опубликованную версию, чтобы получать их.",
-    "zh-CN": "Expo Go 不支持远程推送通知。请安装 Buyer 开发版或已发布版本以接收通知。",
-    "fr": "Expo Go ne prend pas en charge les notifications push à distance. Installez une version de développement ou publiée de Buyer pour les recevoir.",
-    "es": "Expo Go no admite notificaciones push remotas. Instala una versión de desarrollo o publicada de Buyer para recibirlas.",
-    "de": "Expo Go unterstützt keine Remote-Push-Benachrichtigungen. Installieren Sie eine Entwicklungs- oder veröffentlichte Buyer-Version, um sie zu empfangen."
-  },
-  "Select payment term": {
-    "ru": "Выберите условие оплаты",
-    "zh-CN": "选择付款条件",
-    "fr": "Sélectionner une condition de paiement",
-    "es": "Selecciona una condición de pago",
-    "de": "Zahlungsbedingung auswählen"
-  },
-  "No shared terms available": {
-    "ru": "Нет общих условий для всех товаров",
-    "zh-CN": "没有适用于所有商品的共同条款",
-    "fr": "Aucune condition commune à tous les produits",
-    "es": "No hay condiciones comunes para todos los productos",
-    "de": "Keine gemeinsamen Bedingungen für alle Produkte"
-  },
-  "No shared payment term found.": {
-    "ru": "Не найдено общего условия оплаты для всех товаров.",
-    "zh-CN": "未找到适用于所有商品的共同付款条件。",
-    "fr": "Aucune condition de paiement commune à tous les produits.",
-    "es": "No se encontró una condición de pago común para todos los productos.",
-    "de": "Keine gemeinsame Zahlungsbedingung für alle Produkte gefunden."
-  },
-  "Select one payment term that is available for every product in your cart.": {
-    "ru": "Выберите одно условие оплаты, доступное для всех товаров в корзине.",
-    "zh-CN": "请选择购物车中所有商品都支持的一项付款条件。",
-    "fr": "Choisissez une condition de paiement disponible pour tous les produits de votre panier.",
-    "es": "Elige una condición de pago disponible para todos los productos de tu carrito.",
-    "de": "Wählen Sie eine Zahlungsbedingung, die für alle Artikel im Warenkorb gilt."
-  },
-  "No payment term is shared by all products. Contact OG Exports before continuing.": {
-    "ru": "Для всех товаров нет общего условия оплаты. Перед продолжением свяжитесь с OG Exports.",
-    "zh-CN": "所有商品没有共同的付款条件。继续前请联系 OG Exports。",
-    "fr": "Aucune condition de paiement n’est commune à tous les produits. Contactez OG Exports avant de continuer.",
-    "es": "No hay una condición de pago común para todos los productos. Contacta con OG Exports antes de continuar.",
-    "de": "Es gibt keine gemeinsame Zahlungsbedingung für alle Produkte. Wenden Sie sich vor dem Fortfahren an OG Exports."
-  },
-  "One payment term applies to every product in your cart.": {
-    "ru": "Одно условие оплаты применяется ко всем товарам в корзине.",
-    "zh-CN": "您购物车中的所有商品均适用同一付款条件。",
-    "fr": "La même condition de paiement s’applique à tous les produits de votre panier.",
-    "es": "La misma condición de pago se aplica a todos los productos de tu carrito.",
-    "de": "Für alle Artikel im Warenkorb gilt dieselbe Zahlungsbedingung."
-  },
-  "No payment term is available for every product. Contact OG Exports to confirm terms.": {
-    "ru": "Нет условия оплаты, доступного для каждого товара. Свяжитесь с OG Exports для уточнения условий.",
-    "zh-CN": "没有适用于所有商品的付款条件。请联系 OG Exports 确认条款。",
-    "fr": "Aucune condition de paiement n’est disponible pour tous les produits. Contactez OG Exports pour la confirmer.",
-    "es": "No hay una condición de pago disponible para todos los productos. Contacta con OG Exports para confirmarla.",
-    "de": "Es gibt keine Zahlungsbedingung für alle Produkte. Wenden Sie sich zur Bestätigung an OG Exports."
   }
 };

@@ -4,15 +4,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { File as ExpoFile } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import {
-  AudioQuality,
-  IOSOutputFormat,
-  RecordingPresets,
-  requestRecordingPermissionsAsync,
   setAudioModeAsync,
   useAudioPlayer,
   useAudioPlayerStatus,
-  useAudioRecorder,
-  useAudioRecorderState,
 } from 'expo-audio';
 import * as Speech from 'expo-speech';
 import {
@@ -43,7 +37,6 @@ import {
   type BuyerSupportMessage,
   type BuyerSupportPendingMedia,
 } from '@/components/BuyerSupportChatPanel';
-import { useBrandedAlert } from '@/components/BrandedAlertProvider';
 
 type BuyerSupportChatExperienceProps = {
   conversationId: string;
@@ -57,41 +50,6 @@ type BuyerSupportChatExperienceProps = {
 
 type PendingMediaSource = string | ExpoFile | Blob;
 type QueuedBuyerMedia = BuyerSupportPendingMedia & { source: PendingMediaSource };
-
-const buyerVoiceRecordingOptions = Platform.select({
-  ios: {
-    ...RecordingPresets.LOW_QUALITY,
-    extension: '.wav',
-    sampleRate: 16000,
-    numberOfChannels: 1,
-    bitRate: 256000,
-    ios: {
-      ...RecordingPresets.LOW_QUALITY.ios,
-      extension: '.wav',
-      sampleRate: 16000,
-      outputFormat: IOSOutputFormat.LINEARPCM,
-      audioQuality: AudioQuality.HIGH,
-      linearPCMBitDepth: 16,
-      linearPCMIsBigEndian: false,
-      linearPCMIsFloat: false,
-    },
-  },
-  android: {
-    ...RecordingPresets.LOW_QUALITY,
-    extension: '.amr',
-    sampleRate: 8000,
-    numberOfChannels: 1,
-    bitRate: 12200,
-    android: {
-      ...RecordingPresets.LOW_QUALITY.android,
-      extension: '.amr',
-      sampleRate: 8000,
-      outputFormat: 'amrnb',
-      audioEncoder: 'amr_nb',
-    },
-  },
-  default: RecordingPresets.LOW_QUALITY,
-}) ?? RecordingPresets.LOW_QUALITY;
 
 function createMediaId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
@@ -173,7 +131,6 @@ export function BuyerSupportChatExperience({
   onRetry,
   onSent,
 }: BuyerSupportChatExperienceProps) {
-  const { showAlert } = useBrandedAlert();
   const { apiOrigin, user } = useAuth();
   const ownId = first(record(user), ['id'], '');
   const userProfile = record(record(user).profile);
@@ -207,19 +164,15 @@ export function BuyerSupportChatExperience({
   const [pendingMedia, setPendingMedia] = useState<QueuedBuyerMedia[]>([]);
   const queuedPendingMedia = Array.isArray(pendingMedia) ? pendingMedia : [];
   const [uploading, setUploading] = useState(false);
-  const [cameraBusy, setCameraBusy] = useState(false);
   const [actionError, setActionError] = useState('');
   const [sendProgress, setSendProgress] = useState<{ current: number; total: number } | null>(null);
   const sendingRef = useRef(false);
-  const recorder = useAudioRecorder(buyerVoiceRecordingOptions);
-  const recorderState = useAudioRecorderState(recorder, 250);
   const player = useAudioPlayer(null, { updateInterval: 300 });
   const playerStatus = useAudioPlayerStatus(player);
   const [playingAudioUrl, setPlayingAudioUrl] = useState<string | null>(null);
   const [speakingMessageKey, setSpeakingMessageKey] = useState<string | null>(null);
   const speakingMessageKeyRef = useRef<string | null>(null);
   const speechRequestRef = useRef(0);
-  const autoStopRequested = useRef(false);
   const normalized = useMemo(() => normalizedMessages(messages, ownId, apiOrigin), [messages, ownId, apiOrigin]);
 
   useEffect(() => {
@@ -249,29 +202,7 @@ export function BuyerSupportChatExperience({
     void Speech.stop();
   }, []);
 
-  useEffect(() => {
-    if (!recorderState.isRecording) {
-      autoStopRequested.current = false;
-      return;
-    }
-    if (recorderState.durationMillis < 60_000 || autoStopRequested.current) return;
-
-    autoStopRequested.current = true;
-    void stopRecording().then(() => {
-      showAlert({
-        title: 'Voice note limit reached',
-        message: 'Voice notes are limited to one minute. The recording has been stopped and is ready to send.',
-        tone: 'warning',
-        buttons: [{ label: 'OK' }],
-      });
-    });
-  }, [recorderState.durationMillis, recorderState.isRecording, showAlert]);
-
   async function pickMedia() {
-    if (recorderState.isRecording) {
-      setActionError('Stop the voice recording before attaching other media.');
-      return;
-    }
     const availableSlots = MAX_BUYER_CHAT_ATTACHMENTS - queuedPendingMedia.length;
     if (availableSlots <= 0) {
       setActionError(`You can send up to ${MAX_BUYER_CHAT_ATTACHMENTS} attachments at a time. Send or remove selected files first.`);
@@ -314,180 +245,6 @@ export function BuyerSupportChatExperience({
         ...(Array.isArray(current) ? current : []),
         ...selected,
       ].slice(0, MAX_BUYER_CHAT_ATTACHMENTS));
-    } catch (err) {
-      setActionError(messageOf(err));
-      motionHaptic('error');
-    }
-  }
-
-  async function recordSupportVideo() {
-    if (cameraBusy || recorderState.isRecording) return;
-    if (queuedPendingMedia.length >= MAX_BUYER_CHAT_ATTACHMENTS) {
-      setActionError(`You can send up to ${MAX_BUYER_CHAT_ATTACHMENTS} attachments at a time. Send or remove selected files first.`);
-      return;
-    }
-
-    setActionError('');
-    setCameraBusy(true);
-    try {
-      if (Platform.OS !== 'web') {
-        const currentCameraPermission = await ImagePicker.getCameraPermissionsAsync();
-        const cameraPermission = currentCameraPermission.granted
-          ? currentCameraPermission
-          : await ImagePicker.requestCameraPermissionsAsync();
-        if (!cameraPermission.granted) {
-          const detail = cameraPermission.canAskAgain
-            ? 'Allow camera access to record a support video.'
-            : 'Enable camera access in your device settings to record a support video.';
-          setActionError(detail);
-          if (!cameraPermission.canAskAgain) {
-            showAlert({
-              title: 'Camera access is off',
-              message: detail,
-              tone: 'warning',
-              buttons: [
-                { label: 'Not now', style: 'cancel' },
-                { label: 'Open settings', onPress: () => void Linking.openSettings() },
-              ],
-            });
-          }
-          return;
-        }
-
-        const microphonePermission = await requestRecordingPermissionsAsync();
-        if (!microphonePermission.granted) {
-          const detail = microphonePermission.canAskAgain
-            ? 'Allow microphone access so your support video includes sound.'
-            : 'Enable microphone access in your device settings so support videos include sound.';
-          setActionError(detail);
-          if (!microphonePermission.canAskAgain) {
-            showAlert({
-              title: 'Microphone access is off',
-              message: detail,
-              tone: 'warning',
-              buttons: [
-                { label: 'Not now', style: 'cancel' },
-                { label: 'Open settings', onPress: () => void Linking.openSettings() },
-              ],
-            });
-          }
-          return;
-        }
-      }
-
-      const result = await ImagePicker.launchCameraAsync({
-        mediaTypes: ['videos'],
-        allowsEditing: false,
-        videoMaxDuration: 60,
-        videoQuality: ImagePicker.UIImagePickerControllerQualityType.Medium,
-        cameraType: ImagePicker.CameraType.back,
-      });
-      const asset = result.canceled ? undefined : result.assets[0];
-      if (!asset) return;
-
-      const extension = asset.fileName?.split('.').pop()?.toLowerCase();
-      const fallbackMime = extension === 'mov'
-        ? 'video/quicktime'
-        : extension === 'webm'
-          ? 'video/webm'
-          : extension === 'avi'
-            ? 'video/x-msvideo'
-            : 'video/mp4';
-      const mimeType = asset.mimeType || fallbackMime;
-      const name = normalizedName(asset.fileName, mimeType, 'video');
-      const size = asset.fileSize ?? asset.file?.size ?? new ExpoFile(asset.uri).size;
-      if (size > 0) validateBuyerChatMediaFile(name, mimeType, size, 'video');
-      const durationSeconds = asset.duration != null
-        ? Math.max(1, Math.round(asset.duration / 1000))
-        : undefined;
-
-      setPendingMedia((current) => [
-        ...(Array.isArray(current) ? current : []),
-        {
-          id: createMediaId(),
-          uri: asset.uri,
-          name,
-          mimeType,
-          kind: 'video' as const,
-          durationSeconds,
-          source: asset.file ?? asset.uri,
-        },
-      ].slice(0, MAX_BUYER_CHAT_ATTACHMENTS));
-      motionHaptic('success');
-    } catch (err) {
-      setActionError(messageOf(err));
-      motionHaptic('error');
-    } finally {
-      setCameraBusy(false);
-    }
-  }
-
-  async function startRecording() {
-    if (queuedPendingMedia.length >= MAX_BUYER_CHAT_ATTACHMENTS) {
-      setActionError(`You can send up to ${MAX_BUYER_CHAT_ATTACHMENTS} attachments at a time. Send or remove selected files first.`);
-      return;
-    }
-    setActionError('');
-    try {
-      const permission = await requestRecordingPermissionsAsync();
-      if (!permission.granted) {
-        const detail = permission.canAskAgain
-          ? 'Allow microphone access to record a voice note.'
-          : 'Enable microphone access in your device settings to record a voice note.';
-        setActionError(detail);
-        if (!permission.canAskAgain) {
-          showAlert({
-            title: 'Microphone access is off',
-            message: detail,
-            tone: 'warning',
-            buttons: [
-              { label: 'Not now', style: 'cancel' },
-              { label: 'Open settings', onPress: () => void Linking.openSettings() },
-            ],
-          });
-        }
-        return;
-      }
-
-      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
-      await recorder.prepareToRecordAsync();
-      recorder.record();
-    } catch (err) {
-      setActionError(messageOf(err));
-      motionHaptic('error');
-    }
-  }
-
-  async function stopRecording() {
-    setActionError('');
-    try {
-      await recorder.stop();
-      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
-      const status = recorder.getStatus();
-      const uri = recorder.uri || status.url;
-      if (!uri) throw new Error('The voice note was not saved. Please record it again.');
-
-      const mimeType = Platform.OS === 'web'
-        ? 'audio/webm'
-        : Platform.OS === 'ios'
-          ? 'audio/wav'
-          : 'audio/amr';
-      const kind = 'audio' as const;
-      const name = normalizedName(
-        Platform.OS === 'web'
-          ? 'voice-message.webm'
-          : Platform.OS === 'ios'
-            ? 'voice-message.wav'
-            : 'voice-message.amr',
-        mimeType,
-        kind,
-      );
-      const durationSeconds = Math.max(1, Math.round((status.durationMillis || recorderState.durationMillis) / 1000));
-      if (status.fileSize > 0) validateBuyerChatMediaFile(name, mimeType, status.fileSize, kind);
-      setPendingMedia((current) => [
-        ...(Array.isArray(current) ? current : []),
-        { id: createMediaId(), uri, name, mimeType, kind, durationSeconds, source: uri },
-      ]);
     } catch (err) {
       setActionError(messageOf(err));
       motionHaptic('error');
@@ -546,7 +303,9 @@ export function BuyerSupportChatExperience({
             player.pause();
             setPlayingAudioUrl(null);
           }
-          if (index === 0 && body) setDraft('');
+          if (index === 0 && body) {
+            setDraft((current) => current.trim() === body ? '' : current);
+          }
         }
       } else {
         await send.mutateAsync({
@@ -554,7 +313,7 @@ export function BuyerSupportChatExperience({
           data: { body, buyer_language: buyerLanguage },
         });
         sentMessages += 1;
-        setDraft('');
+        setDraft((current) => current.trim() === body ? '' : current);
       }
       motionHaptic('success');
     } catch (err) {
@@ -712,15 +471,9 @@ export function BuyerSupportChatExperience({
       onSend={() => void sendMessage()}
       sendDisabled={!draft.trim() && queuedPendingMedia.length === 0}
       sending={uploading || send.isPending}
-      cameraBusy={cameraBusy}
-      onRecordVideo={recordSupportVideo}
       pendingMedia={queuedPendingMedia.map(({ source: _source, ...media }) => media)}
       onRemovePending={removePendingMedia}
       onPickMedia={() => void pickMedia()}
-      recording={recorderState.isRecording}
-      recordingSeconds={Math.ceil(recorderState.durationMillis / 1000)}
-      onStartRecording={() => void startRecording()}
-      onStopRecording={() => void stopRecording()}
       onPlayAudio={(url) => void playAudio(url)}
       onSpeakText={(text, language, messageKey) => void speakText(text, language, messageKey)}
       speakingMessageKey={speakingMessageKey}

@@ -11,9 +11,8 @@ type BuyerProductImageProps = {
   uri?: string | null;
   label: string;
   style: StyleProp<ViewStyle>;
-  contentFit?: 'cover' | 'contain' | 'fill';
-  backgroundColor?: string;
   priority?: 'low' | 'normal' | 'high';
+  fullResolution?: boolean;
   fallbackIcon?: 'package' | 'grid';
   fallbackLabel?: string;
   testID?: string;
@@ -27,9 +26,8 @@ export function BuyerProductImage({
   uri,
   label,
   style,
-  contentFit = 'cover',
-  backgroundColor,
   priority = 'low',
+  fullResolution = false,
   fallbackIcon = 'package',
   fallbackLabel,
   testID,
@@ -48,14 +46,15 @@ export function BuyerProductImage({
       testID={testID}
       accessible={false}
       pointerEvents="none"
-      style={[style, { overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: backgroundColor ?? colors.secondary }]}
+      style={[style, { overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.secondary }]}
     >
       {showImage ? (
         <ExpoImage
           source={{ uri: imageUrl }}
           accessibilityLabel={label}
           alt={label}
-          contentFit={contentFit}
+          contentFit="cover"
+          allowDownscaling={!fullResolution}
           cachePolicy="memory-disk"
           priority={priority}
           loading="lazy"
@@ -69,7 +68,7 @@ export function BuyerProductImage({
       {!hasLoaded || !showImage ? (
         <View
           pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', backgroundColor: backgroundColor ?? colors.lightGreen }]}
+          style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.lightGreen }]}
         >
           <Feather name={fallbackIcon} size={25} color={colors.primary} />
           {fallbackLabel && (!imageUrl || hasFailed) ? (

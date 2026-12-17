@@ -32,13 +32,11 @@ export type BuyerGuestCheckoutDraft = {
   portSearch: string;
   incoterm: string;
   paymentTermsByItem: Record<string, string>;
-  paymentTerm?: string;
   paymentTerms?: string;
   deliveryDate: string;
   notes: string;
   paymentMethodCode: string;
   paymentFieldValues: Record<string, string>;
-  selectedBankId: string;
   termsAccepted: boolean;
   resumeAction?: 'quote' | 'order';
 };
@@ -112,14 +110,7 @@ export function buyerGuestCartRow(entry: BuyerGuestCartEntry): Record<string, un
     list_unit_price: basePrice,
     discount_percentage: discountPercentage,
     discount_amount_per_unit: discountAmountPerUnit,
-    unit_of_measure: first(product, [
-      'unit_of_measure',
-      'unitOfMeasure',
-      'price_unit',
-      'priceUnit',
-      'quantity_unit',
-      'measurement_unit',
-    ]),
+    unit_of_measure: first(product, ['unit_of_measure', 'unitOfMeasure'], 'MT'),
     currency: first(product, ['currency'], 'USD').toUpperCase(),
     product,
   };

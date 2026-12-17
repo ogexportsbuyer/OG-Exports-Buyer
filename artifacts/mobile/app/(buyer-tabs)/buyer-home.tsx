@@ -118,7 +118,7 @@ export default function BuyerHome() {
   const latestActiveOrders = latestRecords(activeOrders, ['created_at', 'createdAt', 'placed_at', 'order_date'], 2);
   const supportEmail = first(unwrap(supportSettingsQuery.data), ['support_email', 'supportEmail'], 'support@ogexports.co');
   const products = rowsFromResponse(productsQuery.data);
-  const categories = rowsFromResponse(categoriesQuery.data).map(category => first(category, ['name'])).filter(Boolean);
+  const categories = rowsFromResponse(categoriesQuery.data);
   const unreadNotificationCount = token
     ? buyerUnreadNotificationCount(record(unreadNotificationsQuery.data))
     : 0;
